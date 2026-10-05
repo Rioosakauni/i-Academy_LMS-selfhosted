@@ -27,7 +27,7 @@ export default function AdminCourses() {
   return (
     <div className="pt-10">
       <PageTitle eyebrow="ADMIN" title="講座の管理" desc="講座ごとの問い・動画・補足資料・ワークショップや相談フォームのURL・AIへの追加指示を編集できます。" testId="admin-courses-title" />
-      <div className="mt-6 grid gap-6 lg:grid-cols-[280px_1fr]">
+      <div className="mt-6 grid gap-6 lg:grid-cols-[280px_1fr] [&>*]:min-w-0">
         <div className="space-y-1 lg:sticky lg:top-24 lg:self-start" data-testid="admin-course-list">
           {m.courses.map((c) => (
             <button key={c.id} onClick={() => setSelected(c.id)} data-testid={`admin-course-${c.id}`}

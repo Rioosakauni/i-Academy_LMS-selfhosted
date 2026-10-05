@@ -59,7 +59,7 @@ export const MaterialsManager = ({ courseId }) => {
           {busy === "link" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Link2 className="h-4 w-4" />} URLを追加
         </button>
         <Input placeholder="ファイルのタイトル（任意）" value={fileTitle} onChange={(e) => setFileTitle(e.target.value)} data-testid="material-file-title" />
-        <input type="file" onChange={(e) => setFile(e.target.files?.[0] || null)} className="text-sm file:mr-3 file:rounded-full file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-xs file:font-bold" data-testid="material-file-input" />
+        <input type="file" onChange={(e) => setFile(e.target.files?.[0] || null)} className="min-w-0 max-w-full text-sm file:mr-3 file:rounded-full file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-xs file:font-bold" data-testid="material-file-input" />
         <button type="button" onClick={upload} disabled={!!busy} className="flex items-center justify-center gap-1.5 rounded-full border border-slate-300 px-4 py-2 text-sm font-bold disabled:opacity-60" data-testid="material-file-upload">
           {busy === "file" ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileUp className="h-4 w-4" />} アップロード
         </button>

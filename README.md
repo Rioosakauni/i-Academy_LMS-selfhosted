@@ -8,7 +8,7 @@
 - [x] Phase 2：学生側（講座一覧・おすすめ・講座詳細・振り返り・おすすめ度）
 - [x] Phase 3：フォーラム・相談・経年自己アセスメント（＋最終成果物）
 - [x] Phase 4：教員側ダッシュボード・データ閲覧・コンピテンシー評価
-- [ ] Phase 5：管理機能・権限テスト・仕上げ
+- [x] Phase 5：管理機能・権限テスト・仕上げ
 
 ## 起動方法（ローカル）
 ```bash
@@ -64,7 +64,8 @@ yarn start
 | rubric_levels | 発達段階（認識／省察／問い直し／構想／実践／変容） |
 | ai_prompts | AIフィードバックのシステムプロンプト（id=default）。講座ごとの追加指示は courses.ai_prompt |
 | events_links | イベント・関連講義（kind: event/lecture, title, url） |
-| course_materials | 補足資料（course_id, title, url） |
+| course_materials | 補足資料（course_id, kind: link/file, title, url, storage_path, is_deleted）。ファイルは Emergent Object Storage に保存し /api/materials/{id}/file で認証付き配信 |
+| ai_prompt_history | AI共通プロンプトの変更前の版 |
 | learner_entries | 「あなたの考え」の記入履歴 |
 | ai_feedbacks | AIフィードバックの入力・応答・モデル |
 | reflections | 振り返り（summary, level 30/50/80/100） |
@@ -76,6 +77,9 @@ yarn start
 | self_assessments | 自己アセスメント（実施ごとに1件、answers[competency_id, level_id]） |
 | deliverables | 成果物（kind, url, text。保存ごとに新版を追加） |
 | teacher_assessments | 教員によるコンピテンシー評価（student_id, deliverable_kind, deliverable_id, answers, comment, teacher_id）。学生向けAPIからは返さない |
+
+## 管理者機能（/admin、admin ロールのみ）
+教員・管理者の許可リスト、イベント・関連講義、講座マスタ（問い・動画・資料・ワークショップ/相談フォームURL・AI追加指示）、現在地・コンピテンシー・発達段階マスタ、AI共通プロンプト、CSVバックアップ（13コレクション）、テストデータ削除（名前完全一致／テストアカウント。ADMIN_EMAILS と実行者は保護）
 
 ## テストデータ
 ```bash
