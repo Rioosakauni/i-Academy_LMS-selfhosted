@@ -1,4 +1,5 @@
 import json
+import logging
 import os
 from datetime import timedelta
 from typing import Literal
@@ -137,6 +138,7 @@ async def ai_feedback(cid: str, body: EntryIn, user: dict = Depends(student_only
             await db.ai_feedbacks.insert_one(dict(doc))
             yield f"data: {json.dumps({'done': True, 'feedback': doc}, ensure_ascii=False, default=str)}\n\n"
         except Exception:
+            logging.getLogger(__name__).exception("AI feedback failed")
             yield f"data: {json.dumps({'error': 'AIフィードバックの生成に失敗しました。時間をおいて再度お試しください'}, ensure_ascii=False)}\n\n"
 
     return StreamingResponse(events(), media_type="text/event-stream",

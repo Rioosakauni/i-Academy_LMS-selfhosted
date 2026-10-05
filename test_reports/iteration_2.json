@@ -1,0 +1,36 @@
+{
+  "summary": "i-academy LMS Phase 2 (学生側) backend + frontend testing. Added /app/backend/tests/test_phase2_learning.py with 20 pytest tests (all passing) covering: courses list with persona-based recommendations + 16 courses + role gating, course detail (no ai_prompt leak, 404 on unknown, bundles persona/materials/entries/feedbacks/reflections), entry validation (blank/bogus question_id → 422) and persistence, reflection validation (blank summary / bad level / rating out-of-range → 422) with history + latest-level-as-progress, data isolation student1↔student2, events (auth-required list, admin-only create/delete, URL/kind validation), and ONE real streaming AI feedback call via SSE verifying delta events, done payload, and DB persistence. Frontend tested end-to-end via Playwright on preview URL as test.student2: landing login dialog → /student/courses (16 cards + featured + recommend badge + events section + current persona text + change persona link), course-05 detail (inserted TEST material visible, YouTube iframe embed, workshop button visible when workshop_url set, consult disabled '準備中', progress bar + question block), entry save+reload persistence, reflection modal with empty-submit validation (3 errors shown) → valid submission closes modal and shows forum prompt + updates progress to 100% + appends history (persists after reload). Persona change on /student/profile (P05→P08) updates recommendation (badge moves to course-08) and reverts back. Mobile 390px: no horizontal overflow on courses or detail. DB mutations (TEST material, video_urls, workshop_url for course-05) were REVERTED and TEST_ reflections/entries/feedbacks cleaned up.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "learning.py _course()", "issue": "course_detail bypasses 404 helper for inactive courses only - OK; but note AI call ignores active flag mismatch for persona (persona may be deleted). Low risk."},
+      {"endpoint": "learning.py AI feedback error path", "issue": "On LLM exception, no row is written to ai_feedbacks (entry row is still saved from pre-stream). The entry stays with source='ai_feedback' but orphaned. Consider rolling back the entry on failure, or at least logging the error server-side (currently swallowed into an SSE error event)."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Recommend badge count", "issues": ["Recommended course appears both as featured hero and inside the grid, so data-testid='recommend-badge' resolves to 2 elements on list page. Not a bug (expected), but tests must scope. No action needed."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_phase2_learning.py", "/app/test_reports/pytest/phase2_results.xml"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "routes/learning.py: COURSE_FIELDS correctly strips ai_prompt and _id. list_courses also strips questions. Good.",
+    "routes/learning.py: progress aggregation uses $first on sorted-desc reflections → correctly picks latest level per course. Matches spec 'Progress = latest reflection level'.",
+    "routes/learning.py: AI feedback saves entry BEFORE streaming starts. If LLM fails mid-stream, entry remains without matching ai_feedback row. Minor data-quality issue.",
+    "routes/learning.py: AI 1-day limit of 30 is in-code constant — fine for MVP but consider env/admin config.",
+    "routes/events.py: URL validator enforces http(s) prefix; kind restricted to Literal[event,lecture]; admin-only on create/delete; list requires any logged-in user. Spec compliant.",
+    "ai.py: system prompt loaded from db.ai_prompts (id='default') and course.ai_prompt appended. Clean.",
+    "ReflectionDialog renders Stars in history (reflection-item-*) with disabled buttons that share data-testid 'star-N' — fine for display but makes global selectors ambiguous in tests. Consider adding readonly variant or scoping ids. Low priority."
+  ],
+  "updated_files": ["/app/backend/tests/test_phase2_learning.py"],
+  "success_rate": {"backend": "20/20 = 100%", "frontend": "100% of Phase 2 flows tested"},
+  "test_credentials": "test.student1/test.student2/test.teacher/test.admin @example.com with password IAcademy-Test-2026 (per /app/memory/test_credentials.md).",
+  "seed_data_creation": "Transient DB inserts for UI test (course-05 video_urls, workshop_url, course_materials mat_TEST1) were REVERTED after test. TEST_ reflections/entries for student2 on course-05 were cleaned up; the AI feedback row + entry created by the backend test for student1 on course-03 were also cleaned up. Net DB state is unchanged from before testing.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend regression file is /app/backend/tests/test_phase2_learning.py (uses pytest-xdist, module-scoped sessions). Phase 1 regression file still at /app/backend/tests/backend_test.py (31/32 — lockout bug tracked in iteration_1). AI call budget consumed: 1 real streaming call to Emergent LLM (claude-sonnet via LLM_PROVIDER/LLM_MODEL env). Student2 profile currently persona=P05; student1 profile = 吉田里緒テスト. Phase 2 UI uses data-testid comprehensively — reuse selectors from CourseCards/CourseSections/QuestionBlock/ReflectionDialog.",
+  "rca_of_the_issue": "N/A — no bugs reproduced in Phase 2. The AI-feedback-on-error orphan-entry note is a minor data-hygiene improvement, not a defect: stream_feedback() exception is caught in events(), which yields an SSE error event, but the pre-saved learner_entry row with source='ai_feedback' is not rolled back. Mitigation: wrap the entry insert and stream in a try/except that deletes the entry doc on exception, or write ai_feedbacks row with status='failed' and partial response for traceability."
+}

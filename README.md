@@ -5,7 +5,7 @@
 
 ## 実装状況
 - [x] Phase 1：認証・ロール・プロフィール・DB基盤・シードデータ
-- [ ] Phase 2：学生側（講座一覧・おすすめ・講座詳細・振り返り・おすすめ度）
+- [x] Phase 2：学生側（講座一覧・おすすめ・講座詳細・振り返り・おすすめ度）
 - [ ] Phase 3：フォーラム・相談・経年自己アセスメント
 - [ ] Phase 4：教員側ダッシュボード・データ閲覧・コンピテンシー評価
 - [ ] Phase 5：管理機能・権限テスト・仕上げ
@@ -32,7 +32,8 @@ yarn start
 | CORS_ORIGINS | 許可するオリジン（カンマ区切り） |
 | ADMIN_EMAILS | 初期管理者（教員+管理者）として許可リストに投入するメール（カンマ区切り） |
 | TEST_ACCOUNT_PASSWORD | テストアカウント作成スクリプト用パスワード（開発環境のみ） |
-| EMERGENT_LLM_KEY | AIフィードバック用（Phase 2で追加・サーバー側のみ） |
+| EMERGENT_LLM_KEY | AIフィードバック用（サーバー側のみ） |
+| LLM_PROVIDER / LLM_MODEL | AIのプロバイダ・モデル（既定 anthropic / claude-sonnet-5-5） |
 
 ### frontend/.env
 | 変数 | 説明 |
@@ -61,8 +62,16 @@ yarn start
 | courses | 講座マスタ（phase, order, 問い[], キーワード, persona_id, 動画URL, ワークショップURL 等） |
 | competencies | コンピテンシー①〜⑦と6段階の記述文 |
 | rubric_levels | 発達段階（認識／省察／問い直し／構想／実践／変容） |
+| ai_prompts | AIフィードバックのシステムプロンプト（id=default）。講座ごとの追加指示は courses.ai_prompt |
+| events_links | イベント・関連講義（kind: event/lecture, title, url） |
+| course_materials | 補足資料（course_id, title, url） |
+| learner_entries | 「あなたの考え」の記入履歴 |
+| ai_feedbacks | AIフィードバックの入力・応答・モデル |
+| reflections | 振り返り（summary, level 30/50/80/100） |
+| course_ratings | おすすめ度（1〜5、reflection_idで紐づけ） |
+| migrations | 適用済みデータ移行の記録 |
 
-Phase 2以降で reflections, course_ratings, ai_feedbacks, learner_entries, forum_posts, forum_comments, consultations, self_assessments, teacher_assessments, deliverables, events_links, course_materials を追加します。全レコードに created_at / updated_at を持たせます。
+Phase 3以降で forum_posts, forum_comments, consultations, self_assessments, teacher_assessments, deliverables を追加します。
 
 ## テストデータ
 ```bash
