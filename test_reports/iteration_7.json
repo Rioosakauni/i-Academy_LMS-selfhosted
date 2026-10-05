@@ -1,0 +1,26 @@
+{
+  "summary": "Phase 7 testing of teacher-side compare chart + flattened CSV exports. All requested flows pass. Backend: 6/6 pytest in test_phase7_csv_exports.py (exports list, self_assessments.csv flattened w/ 学生名+実施回+id+user_id+created_at+per-competency cols, teacher_assessments.csv flattened w/ 学生名 (no 実施回), 'answers' column removed, users.csv unchanged, 実施回 monotonically increments per user, teacher role → 403). Frontend: (1) /teacher/students/user_20dcf71bd498 renders data-testid=student-compare placed DOM-above data-testid=student-assessments (verified via compareDocumentPosition). (2) data-testid=compare-radar renders with 7 PolarAngleAxis ticks + 2 recharts-radar-polygon lines: student self (amber #d97706 solid) + portfolio teacher eval (blue #1d4ed8 dashed 6 4). (3) Hovering a data dot shows data-testid=compare-radar-tooltip with competency name (Well-being), series names '学生の自己アセスメント（最新）' + '教員評価：portfolio作成', teacher '吉田里緒・2026/10/05 9:12', and level labels '5. 実践' / '3. 問い直し'. (4) Empty state verified for student2 (no self, no teacher) → compare block shows '自己アセスメント・教員評価がまだありません'; no radar rendered. (5) Added pitch_slide evaluation on student2 via UI (evaluate-button-pitch_slide → evaluation-dialog → evaluation-select-comp-1=L3 → evaluation-submit-button) → chart appeared without reload with pink dashed line labelled '教員評価：i-challenge pitch slide作成'; verified polygons=1, legend contains 'pitch slide'. (6) Mobile 390x844: body.scrollWidth=390 (no overflow), labels wrap via WrapTick (short JP strings split per 6 chars). (7) Minor: console warning '<span> cannot be a child of <option>' comes from Emergent build-time x-ve-dynamic span injection inside EvaluationDialog's <option>; dev-only React hydration warning, not functional (pre-existing). (8) Legend hover-dim: code wires Legend onMouseEnter→setFocus→strokeOpacity 0.15 on non-focused lines; could not be programmatically triggered via Playwright legend-item hover (recharts internal handler not firing from synthetic hover); visually/code review ok.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "EvaluationDialog <option>", "issues": ["React hydration warning: '<span> cannot be a child of <option>' caused by Emergent x-ve-dynamic span injection inside the Japanese descriptor text. Dev-only, no user-visible impact. Not in current phase scope."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_phase7_csv_exports.py", "/app/test_reports/pytest/phase7_results.xml"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "CompareRadar.jsx buildSeries picks evaluations.find((e) => e.deliverable_kind === kind) — relies on backend returning teacher_assessments sorted newest-first per kind. Backend /teacher/students/{id} appears to sort desc (ta_839a92974957 shown first). If sort order changes, 'latest per kind' invariant breaks silently. Consider sorting by created_at desc explicitly in buildSeries.",
+    "admin_data.py _flatten_assessments sequence counter: counts rows after sort('created_at', 1) → 実施回 is chronological ascending, which matches spec. Good.",
+    "admin_data.py _flatten_assessments: 'created_at' / 'updated_at' etc. are inserted into row via r.items() BEFORE competency names, so column order is id/user_id/created_at/...then competencies. Verified header starts with 学生名,実施回,id,user_id,created_at,...",
+    "CompareRadar legend onMouseEnter uses e.dataKey — the first positional arg of recharts Legend onMouseEnter is the legend payload entry with shape {value, type, dataKey, color, payload}. In recharts v2 this works, but verify dataKey is populated (should match 'self' / 'portfolio' etc.). Hard to verify in Playwright; recommend adding a quick console.log or e2e via React Testing Library if regression suspected."
+  ],
+  "updated_files": ["/app/backend/tests/test_phase7_csv_exports.py"],
+  "success_rate": {"backend": "100% (6/6 phase7 pytest)", "frontend": "100% (all 7 requested flows verified except legend-hover-dim which is best-effort code-reviewed)"},
+  "test_credentials": "test.admin@example.com / IAcademy-Test-2026 (see /app/memory/test_credentials.md).",
+  "seed_data_creation": "Temporarily created teacher_assessment ta_ce9e8412c732 (pitch_slide) on test.student2 (user_dd20583c49e3) via UI → verified real-time chart update → DELETED via direct Mongo (db.teacher_assessments.delete_one). Post-cleanup: student2 teacher_assessments=0, no residue. test.student1 (user_20dcf71bd498 — real user) untouched: still 1 self + 1 portfolio eval (ta_839a92974957).",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Phase 7 feature set: CompareRadar on TeacherStudentDetail + flattened CSV exports (self/teacher_assessments). Backend exports already correct. If adding delete endpoint for teacher_assessments, update cleanup path in iteration tests. Legend hover-dim behavior best verified by manual QA or React state assertion; Playwright hover on recharts legend doesn't fire its internal mouseenter."
+}
