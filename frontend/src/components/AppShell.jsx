@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
-import { BookOpen, ChevronDown, GraduationCap, LineChart, LogOut, MessageSquare, Settings, User, Users } from "lucide-react";
+import { BookOpen, ChevronDown, GraduationCap, LineChart, LogOut, MessageSquare, Package, Settings, User, Users } from "lucide-react";
 import { toast } from "sonner";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
@@ -12,6 +12,7 @@ const TABS = {
     { to: "/student/courses", label: "コース", icon: BookOpen, id: "courses" },
     { to: "/student/profile", label: "プロフィール", icon: User, id: "profile" },
     { to: "/student/assessment", label: "アセスメント", icon: LineChart, id: "assessment" },
+    { to: "/student/deliverables", label: "成果物", icon: Package, id: "deliverables" },
     { to: "/student/forum", label: "フォーラム", icon: MessageSquare, id: "forum" },
   ],
   teacher: [{ to: "/teacher", label: "学習者一覧", icon: Users, id: "students" }],

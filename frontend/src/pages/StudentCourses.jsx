@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, MapPin } from "lucide-react";
+import { ArrowRight, LineChart, MapPin } from "lucide-react";
 import { toast } from "sonner";
 import { FullLoader } from "@/components/RequireAuth";
 import { CourseCard, EventsSection, RecommendBadge } from "@/components/course/CourseCards";
+import { JourneyItem, JourneyPath } from "@/components/Journey";
 import { api, formatErr } from "@/lib/api";
 
 const Featured = ({ course }) => (
@@ -40,12 +41,20 @@ export default function StudentCourses() {
           <Link to="/student/profile" className="text-xs font-bold text-amber-700 underline-offset-2 hover:underline" data-testid="change-persona-link">変更する</Link>
         </p>
       )}
+      <Link to="/student/assessment" data-testid="assessment-cta"
+        className="mt-5 inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-5 py-2.5 text-sm font-bold text-slate-800 shadow-sm transition-transform hover:scale-[1.02]">
+        <LineChart className="h-4 w-4 text-amber-600" /> 経年学習アセスメント
+      </Link>
       <EventsSection events={events} />
       {featured && <section className="mt-10"><h2 className="text-base font-extrabold text-slate-900 md:text-lg">いまのあなたに</h2><Featured course={featured} /></section>}
       <section className="mt-12">
         <h2 className="text-base font-extrabold text-slate-900 md:text-lg">すべての講座</h2>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-testid="course-grid">
-          {data.courses.map((c) => <CourseCard key={c.id} course={c} />)}
+        <div className="mt-4">
+          <JourneyPath testId="course-grid">
+            {data.courses.map((c, i) => (
+              <JourneyItem key={c.id} index={i} marker={c.recommended} overlap="md:-mt-20"><CourseCard course={c} /></JourneyItem>
+            ))}
+          </JourneyPath>
         </div>
       </section>
     </div>

@@ -29,6 +29,10 @@ async def create_indexes():
     for col in ("reflections", "course_ratings", "learner_entries", "ai_feedbacks"):
         await db[col].create_index([("user_id", 1), ("course_id", 1), ("created_at", -1)])
     await db.course_materials.create_index("course_id")
+    await db.forum_posts.create_index([("created_at", -1)])
+    await db.forum_comments.create_index("post_id")
+    for col in ("consultations", "self_assessments", "deliverables"):
+        await db[col].create_index([("user_id", 1), ("created_at", -1)])
 
 
 async def _friendly_titles():
