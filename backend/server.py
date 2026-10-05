@@ -10,7 +10,7 @@ from starlette.middleware.cors import CORSMiddleware  # noqa: E402
 
 from core import client  # noqa: E402
 from seed import create_indexes, seed_masters, apply_migrations  # noqa: E402
-from routes import auth, masters, student, teacher, admin  # noqa: E402
+from routes import auth, masters, student, teacher, admin, learning, events  # noqa: E402
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
 
@@ -23,7 +23,7 @@ async def health():
     return {"status": "ok"}
 
 
-for r in (auth.router, masters.router, student.router, teacher.router, admin.router):
+for r in (auth.router, masters.router, student.router, learning.router, events.router, teacher.router, admin.router):
     api.include_router(r)
 app.include_router(api)
 

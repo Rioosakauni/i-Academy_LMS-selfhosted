@@ -10,6 +10,8 @@ import AuthCallback from "@/pages/AuthCallback";
 import Welcome from "@/pages/Welcome";
 import StudentProfile from "@/pages/StudentProfile";
 import ComingSoon from "@/pages/ComingSoon";
+import StudentCourses from "@/pages/StudentCourses";
+import CourseDetail from "@/pages/CourseDetail";
 import TeacherStudents from "@/pages/TeacherStudents";
 import AdminStaff from "@/pages/AdminStaff";
 
@@ -31,7 +33,8 @@ function AppRouter() {
         <Route path="/student/profile" element={<StudentProfile />} />
       </Route>
       <Route element={<RequireAuth roles={["student"]} needProfile><AppShell mode="student" /></RequireAuth>}>
-        <Route path="/student/courses" element={<ComingSoon title="講座一覧" phase={2} />} />
+        <Route path="/student/courses" element={<StudentCourses />} />
+        <Route path="/student/courses/:courseId" element={<CourseDetail />} />
         <Route path="/student/assessment" element={<ComingSoon title="経年学習アセスメント" phase={3} />} />
         <Route path="/student/forum" element={<ComingSoon title="コメントフォーラム" phase={3} />} />
       </Route>

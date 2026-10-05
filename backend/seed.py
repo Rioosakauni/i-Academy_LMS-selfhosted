@@ -1,7 +1,7 @@
 import os
 from core import db, now
 from seed_data import (PHASES, PERSONAS, COURSES, RUBRIC_LEVELS, COMPETENCIES, CONSENT_DOCUMENT,
-                       FRIENDLY_TITLES)
+                       FRIENDLY_TITLES, DEFAULT_AI_PROMPT)
 
 
 async def _insert_missing(collection: str, key: str, docs: list):
@@ -26,6 +26,9 @@ async def create_indexes():
     await db.courses.create_index("id", unique=True)
     await db.competencies.create_index("id", unique=True)
     await db.rubric_levels.create_index("id", unique=True)
+    for col in ("reflections", "course_ratings", "learner_entries", "ai_feedbacks"):
+        await db[col].create_index([("user_id", 1), ("course_id", 1), ("created_at", -1)])
+    await db.course_materials.create_index("course_id")
 
 
 async def _friendly_titles():
@@ -79,6 +82,7 @@ async def seed_masters():
         for i, (name, descs) in enumerate(COMPETENCIES)
     ])
     await _insert_missing("consent_documents", "version", [{**CONSENT_DOCUMENT, "is_current": True}])
+    await _insert_missing("ai_prompts", "id", [{"id": "default", "system_prompt": DEFAULT_AI_PROMPT}])
     admins = [e.strip().lower() for e in os.environ.get("ADMIN_EMAILS", "").split(",") if e.strip()]
     await _insert_missing("staff_allowlist", "email", [
         {"email": e, "roles": ["teacher", "admin"], "note": "初期管理者", "is_test": False} for e in admins
