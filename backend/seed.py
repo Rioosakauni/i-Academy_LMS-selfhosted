@@ -3,6 +3,8 @@ from core import db, now
 from seed_data import (PHASES, PERSONAS, COURSES, RUBRIC_LEVELS, COMPETENCIES, CONSENT_DOCUMENT,
                        FRIENDLY_TITLES, DEFAULT_AI_PROMPT)
 
+RUBRIC_V2_IDS = ("comp-6", "comp-7")
+
 
 async def _insert_missing(collection: str, key: str, docs: list):
     for doc in docs:
@@ -44,7 +46,16 @@ async def _friendly_titles():
             "academic_title": {"$ifNull": ["$academic_title", "$title"]}, "title": title, "updated_at": now()}}])
 
 
-MIGRATIONS = [("2026-10-05-friendly-titles", _friendly_titles), ("2026-10-05-friendly-titles-v2", _friendly_titles)]
+async def _rubric_v2():
+    for i, (name, descs) in enumerate(COMPETENCIES):
+        if f"comp-{i + 1}" in RUBRIC_V2_IDS:
+            await db.competencies.update_one({"id": f"comp-{i + 1}"}, {"$set": {
+                "name": name, "descriptors": [{"level_id": f"L{j + 1}", "text": t} for j, t in enumerate(descs)],
+                "updated_at": now()}})
+
+
+MIGRATIONS = [("2026-10-05-friendly-titles", _friendly_titles), ("2026-10-05-friendly-titles-v2", _friendly_titles),
+              ("2026-10-05-rubric-v2", _rubric_v2)]
 
 
 async def apply_migrations():

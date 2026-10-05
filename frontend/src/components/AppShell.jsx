@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
-import { BookOpen, ChevronDown, GraduationCap, LineChart, LogOut, MessageSquare, Package, Settings, User, Users } from "lucide-react";
+import { BookOpen, ChevronDown, GraduationCap, Inbox, LineChart, LogOut, MessageSquare, NotebookPen, Package, Settings, Star, User, Users } from "lucide-react";
 import { toast } from "sonner";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
@@ -15,7 +15,13 @@ const TABS = {
     { to: "/student/deliverables", label: "成果物", icon: Package, id: "deliverables" },
     { to: "/student/forum", label: "フォーラム", icon: MessageSquare, id: "forum" },
   ],
-  teacher: [{ to: "/teacher", label: "学習者一覧", icon: Users, id: "students" }],
+  teacher: [
+    { to: "/teacher", label: "進捗ダッシュボード", icon: Users, id: "students", end: true },
+    { to: "/teacher/reflections", label: "振り返りデータ", icon: NotebookPen, id: "reflections" },
+    { to: "/teacher/ratings", label: "おすすめ度", icon: Star, id: "ratings" },
+    { to: "/teacher/consultations", label: "相談一覧", icon: Inbox, id: "consultations" },
+    { to: "/teacher/forum", label: "フォーラム", icon: MessageSquare, id: "teacher-forum" },
+  ],
   admin: [{ to: "/admin", label: "教員・管理者登録", icon: Settings, id: "staff" }],
 };
 
@@ -95,8 +101,8 @@ export const AppShell = ({ mode }) => (
     </header>
     <main className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
       <nav className="mt-6 flex gap-1 overflow-x-auto border-b border-slate-200" data-testid={`${mode}-tabs`}>
-        {TABS[mode].map(({ to, label, icon: Icon, id }) => (
-          <NavLink key={to} to={to} data-testid={`tab-${id}`}
+        {TABS[mode].map(({ to, label, icon: Icon, id, end }) => (
+          <NavLink key={to} to={to} end={end} data-testid={`tab-${id}`}
             className={({ isActive }) => `flex shrink-0 items-center gap-2 border-b-2 px-4 py-3 text-sm font-bold transition-colors ${isActive ? "border-amber-600 text-slate-900" : "border-transparent text-slate-500 hover:text-slate-800"}`}>
             <Icon className="h-4 w-4" /> {label}
           </NavLink>

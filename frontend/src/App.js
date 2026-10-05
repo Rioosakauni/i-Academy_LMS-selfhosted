@@ -16,6 +16,10 @@ import AssessmentPage from "@/pages/AssessmentPage";
 import DeliverablesPage from "@/pages/DeliverablesPage";
 import TeacherStudents from "@/pages/TeacherStudents";
 import AdminStaff from "@/pages/AdminStaff";
+import TeacherStudentDetail from "@/pages/TeacherStudentDetail";
+import TeacherReflections from "@/pages/TeacherReflections";
+import TeacherRatings from "@/pages/TeacherRatings";
+import TeacherConsultations from "@/pages/TeacherConsultations";
 
 const Dashboard = () => {
   const { me } = useAuth();
@@ -43,6 +47,11 @@ function AppRouter() {
       </Route>
       <Route element={<RequireAuth roles={["teacher", "admin"]}><AppShell mode="teacher" /></RequireAuth>}>
         <Route path="/teacher" element={<TeacherStudents />} />
+        <Route path="/teacher/students/:userId" element={<TeacherStudentDetail />} />
+        <Route path="/teacher/reflections" element={<TeacherReflections />} />
+        <Route path="/teacher/ratings" element={<TeacherRatings />} />
+        <Route path="/teacher/consultations" element={<TeacherConsultations />} />
+        <Route path="/teacher/forum" element={<ForumPage />} />
       </Route>
       <Route element={<RequireAuth roles={["admin"]}><AppShell mode="admin" /></RequireAuth>}>
         <Route path="/admin" element={<AdminStaff />} />
