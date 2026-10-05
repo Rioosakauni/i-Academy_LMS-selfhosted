@@ -1,0 +1,30 @@
+# PRD — i-academy LMS
+
+## Original problem statement
+既存のモックアップ（https://venture-path-5.preview.emergentagent.com/）をベースに、フロントエンド・バックエンド・DBまで含めた実運用できるLMSに作り込んでください。大学生向けアントレプレナーシップ教育「i-academy」のLMS。学生が自分の「現在地」に合った講座を学び、振り返りを蓄積し、教員がその進捗とデータを確認する。
+フェーズ：Phase 1 認証・ロール・プロフィール・DB基盤・シード / Phase 2 学生側（講座一覧・おすすめ・講座詳細・振り返り・おすすめ度・AIフィードバック） / Phase 3 フォーラム・相談・経年自己アセスメント / Phase 4 教員側（進捗ダッシュボード・振り返りデータCSV・おすすめ度・コンピテンシー評価・フォーラム・相談一覧） / Phase 5 管理機能（URL・資料登録、マスタ編集、教員メール登録、CSVバックアップ、テストデータ削除）・権限テスト・仕上げ。
+ロール：学生/教員/管理者。教員・管理者は許可リストのみ。学生は自分のデータのみ。全データはMongoDB、履歴は上書きせず蓄積。マスタは初回シード後DBから表示。UIは日本語、モックのデザイン踏襲。各フェーズ後に確認、確認が済むまで次に進まない。（全文は会話ログ参照）
+
+## User choices (defaults; user did not answer the intake)
+Google（Emergent）＋登録済みメール/パスワード併用、AIはClaude（Emergent LLM key）、管理者 yoshida.rio.ccb@osaka-u.ac.jp、資料はURL＋ファイル、Phase 1 から順に。
+
+## Architecture
+- backend: server.py / core.py（db・セッション認証・require_roles）/ seed.py + seed_data.py / routes/{auth,masters,student,teacher,admin}.py / scripts/{seed_test_accounts,purge_test_data}.py
+- frontend: AuthContext, RequireAuth, AppShell（ヘッダー・タブ・学生/教員トグル）, pages: Landing, AuthCallback, Welcome, StudentProfile, TeacherStudents, AdminStaff, ComingSoon
+- Sessions: opaque token cookie (7d) in user_sessions; teacher/admin roles re-synced from staff_allowlist on every request
+
+## Personas
+学生（大学生）/ 教員 / 管理者(developer)
+
+## Implemented
+- 2026-10-05 Phase 1: 認証（Google + パスワード、ロックアウト）、ロール判定、学生として始める、プロフィール＋同意（版・日時・履歴）、マスタシード（phases, personas 16, courses 16, competencies 7, rubric_levels 6, consent_documents）、教員の学習者一覧（簡易）、管理者の許可リスト管理、テストアカウント作成/削除スクリプト、README
+
+## Backlog
+- P0 Phase 2: 講座一覧・おすすめ・講座詳細（ペルソナ文脈・問い・あなたの考え・AIフィードバック・動画・資料・ワークショップ・相談・振り返り/おすすめ度）、イベント・関連講義一覧
+- P0 Phase 3: フォーラム、相談、経年自己アセスメント（レーダー/推移）、成果物
+- P1 Phase 4: 教員ダッシュボード、振り返りCSV、おすすめ度集計、コンピテンシー評価履歴、相談ステータス
+- P1 Phase 5: 管理画面（URL・資料・マスタ・AIプロンプト編集）、CSVバックアップ、テストデータ削除UI、権限テスト
+- P2: 同意文書の正式文面（[要確認]）、講座ごとの学習コンテクスト文・紐づくコンピテンシー（未提供）
+
+## Next tasks
+ユーザー確認後 Phase 2 へ。

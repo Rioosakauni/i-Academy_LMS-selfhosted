@@ -1,0 +1,41 @@
+{
+  "summary": "Phase 1 i-academy LMS full backend + frontend testing. 32 pytest tests executed; 31 passed, 1 failed (lockout). All critical UX flows verified end-to-end: student login/profile/consent/edit/persistence/logout, teacher dashboard with student list and role toggle, admin allowlist CRUD page. Masters endpoints return expected counts (16 personas, 16 courses, 7 competencies x 6 descriptors, 6 rubric levels, 2 phases). Role gating correctly enforced. Session cookies, re-sync of staff roles on each request, and consent-only-first-time logic all work. One real production bug found: brute-force lockout can be bypassed because the identifier uses request.client.host (K8s pod IP) which rotates across load-balanced pods.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "POST /api/auth/login", "issue": "Rate-limit identifier uses request.client.host which is the K8s pod/ingress upstream IP, not the real client IP. Behind the ingress each request lands on a different pod (observed .136 and .137), so the per-identifier failure count never reaches MAX_ATTEMPTS=5. Verified in Mongo login_attempts: two separate rows exist for the same email with counts 2 and 4 after 6 failed attempts. Lockout therefore does not trigger in production. Fix: derive client IP from X-Forwarded-For (first entry) with request.client.host as fallback, OR key lockout purely on email (safer, UX trade-off).", "priority": "HIGH"}
+    ],
+    "minor": [
+      {"endpoint": "server.py CORS", "issue": "CORS_ORIGINS=\"*\" together with allow_credentials=True is browser-rejected per spec. Starlette will not echo '*' when credentials=True → cross-origin cookie flows may silently fail from a non-same-site frontend. Preview UI happens to be same-site so works today, but set CORS_ORIGINS to the explicit frontend origin."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Landing (mobile 390px)", "issues": ["Hero headline 'いっしょに、やってみる？' not visible above the fold on mobile; only body paragraph and CTAs show. Consider resizing/positioning the title for small viewports."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/backend_test.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Fix brute-force lockout identifier to use X-Forwarded-For (first hop) so the 5-fail / 15-min lock actually triggers behind the ingress. This is a security regression as-is.",
+    "Tighten CORS_ORIGINS to the real frontend origin (no '*') because allow_credentials=True.",
+    "(Nit) Improve mobile layout of the landing hero so the main headline is visible on 390px."
+  ],
+  "critical_code_review_comments": [
+    "core.py get_current_user: good — _id and password_hash are stripped and roles are resynced from staff_allowlist on every request (matches the spec).",
+    "routes/auth.py login: lockout logic resets count to 0 when lock is set — correct, but identifier bug above neutralises it.",
+    "routes/student.py: consent_at / consent_version are only set on first save or when consent version changes — matches requirement that edits don't re-prompt. student_profile_history is appended every save (snapshot). Good.",
+    "routes/admin.py: self-admin removal and self-delete guards present. Allowlist email lower-cased consistently.",
+    "routes/teacher.py: excludes users whose roles contain teacher/admin from student listing — correct.",
+    "server.py: load_dotenv called before imports that read env — correct ordering.",
+    "No MongoDB _id leaks observed (NO_ID / explicit projections used everywhere)."
+  ],
+  "updated_files": ["/app/backend/tests/backend_test.py", "/app/backend/tests/__init__.py"],
+  "success_rate": {"backend": "31/32 = 97%", "frontend": "100% of tested flows"},
+  "test_credentials": "All 4 test accounts (test.student1/2, test.teacher, test.admin) with password IAcademy-Test-2026 work via /api/auth/login. yoshida.rio.ccb@osaka-u.ac.jp was NOT touched.",
+  "seed_data_creation": "test.student2 profile saved via UI/backend with name=TEST_学生B, affiliation=阪大基礎工, persona=P05, concerns=[career]. student1 profile pre-existed (学生A, P03). Allowlist add/remove tests cleaned up after themselves.",
+  "retest_needed": true,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend pytest file at /app/backend/tests/backend_test.py (32 tests, pytest-xdist safe). Reproduce lockout bug: mongosh test_database --eval 'db.login_attempts.find({identifier:/nobody_/})' after 6 failed login attempts; you'll see rows for different pod IPs. student2 profile is persisted with persona P05 — test TeacherStudents.jsx shows it. Admin page is at /admin. Phase 2+ routes (/student/courses, assessment, forum) are intentional ComingSoon placeholders.",
+  "rca_of_the_issue": "Brute-force lockout bypass: The ingress controller terminates the client TCP connection and opens new TCP connections to backend pods; request.client.host therefore reflects the ingress-side upstream IP, not the end user's IP. Successive brute-force attempts round-robin across pods (observed 10.208.147.136 and .137 in login_attempts), so the per-identifier counter never reaches 5. Mitigation: in core / routes/auth.py build identifier from (request.headers.get('x-forwarded-for', '').split(',')[0].strip() or request.client.host) + ':' + email. Keep email-only fallback for defence-in-depth."
+}

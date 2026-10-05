@@ -35,7 +35,8 @@ async def build_me(user: dict) -> dict:
 @router.post("/login")
 async def login(body: LoginIn, request: Request, response: Response):
     email = body.email.strip().lower()
-    identifier = f"{request.client.host if request.client else 'unknown'}:{email}"
+    # Keyed by email only: client IPs rotate behind the ingress
+    identifier = f"email:{email}"
     attempt = await db.login_attempts.find_one({"identifier": identifier}, NO_ID)
     if attempt and attempt.get("locked_until") and attempt["locked_until"] > now():
         raise HTTPException(429, "ログイン試行回数が上限に達しました。15分後に再度お試しください")
