@@ -1,0 +1,60 @@
+import "@/App.css";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { Toaster } from "@/components/ui/sonner";
+import { AuthProvider, useAuth } from "@/context/AuthContext";
+import { RequireAuth } from "@/components/RequireAuth";
+import { AppShell } from "@/components/AppShell";
+import { homeFor } from "@/lib/api";
+import Landing from "@/pages/Landing";
+import AuthCallback from "@/pages/AuthCallback";
+import Welcome from "@/pages/Welcome";
+import StudentProfile from "@/pages/StudentProfile";
+import ComingSoon from "@/pages/ComingSoon";
+import TeacherStudents from "@/pages/TeacherStudents";
+import AdminStaff from "@/pages/AdminStaff";
+
+const Dashboard = () => {
+  const { me } = useAuth();
+  if (me === null) return null;
+  return <Navigate to={homeFor(me)} replace />;
+};
+
+function AppRouter() {
+  const location = useLocation();
+  if (location.hash?.includes("session_id=")) return <AuthCallback />;
+  return (
+    <Routes>
+      <Route path="/" element={<Landing />} />
+      <Route path="/dashboard" element={<Dashboard />} />
+      <Route path="/welcome" element={<RequireAuth><Welcome /></RequireAuth>} />
+      <Route element={<RequireAuth roles={["student"]}><AppShell mode="student" /></RequireAuth>}>
+        <Route path="/student/profile" element={<StudentProfile />} />
+      </Route>
+      <Route element={<RequireAuth roles={["student"]} needProfile><AppShell mode="student" /></RequireAuth>}>
+        <Route path="/student/courses" element={<ComingSoon title="講座一覧" phase={2} />} />
+        <Route path="/student/assessment" element={<ComingSoon title="経年学習アセスメント" phase={3} />} />
+        <Route path="/student/forum" element={<ComingSoon title="コメントフォーラム" phase={3} />} />
+      </Route>
+      <Route element={<RequireAuth roles={["teacher", "admin"]}><AppShell mode="teacher" /></RequireAuth>}>
+        <Route path="/teacher" element={<TeacherStudents />} />
+      </Route>
+      <Route element={<RequireAuth roles={["admin"]}><AppShell mode="admin" /></RequireAuth>}>
+        <Route path="/admin" element={<AdminStaff />} />
+      </Route>
+      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+    </Routes>
+  );
+}
+
+export default function App() {
+  return (
+    <div className="App grain-overlay">
+      <BrowserRouter>
+        <AuthProvider>
+          <AppRouter />
+          <Toaster position="top-center" richColors />
+        </AuthProvider>
+      </BrowserRouter>
+    </div>
+  );
+}
