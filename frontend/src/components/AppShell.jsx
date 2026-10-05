@@ -42,11 +42,11 @@ const ModeToggle = ({ mode }) => {
     `flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-bold transition-colors ${active ? "bg-slate-900 text-white" : "text-slate-500 hover:text-slate-900"}`;
   return (
     <div className="flex rounded-full bg-slate-100 p-1" data-testid="mode-toggle">
-      <button className={cls(mode === "student")} onClick={toStudent} data-testid="mode-toggle-student">
-        <GraduationCap className="h-4 w-4" /> 学生
+      <button className={cls(mode === "student")} onClick={toStudent} aria-label="学生画面" data-testid="mode-toggle-student">
+        <GraduationCap className="h-4 w-4" /> <span className="hidden sm:inline">学生</span>
       </button>
-      <button className={cls(mode !== "student")} onClick={() => navigate("/teacher")} data-testid="mode-toggle-teacher">
-        <Users className="h-4 w-4" /> 教員
+      <button className={cls(mode !== "student")} onClick={() => navigate("/teacher")} aria-label="教員画面" data-testid="mode-toggle-teacher">
+        <Users className="h-4 w-4" /> <span className="hidden sm:inline">教員</span>
       </button>
     </div>
   );
@@ -59,7 +59,7 @@ const UserMenu = () => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button className="flex max-w-[180px] items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-semibold text-slate-800 hover:bg-slate-50" data-testid="user-menu-trigger">
+        <button className="flex max-w-[120px] items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 sm:max-w-[180px] sm:px-4" data-testid="user-menu-trigger">
           <span className="truncate">{label}</span> <ChevronDown className="h-4 w-4 shrink-0 text-slate-400" />
         </button>
       </DropdownMenuTrigger>
@@ -88,7 +88,7 @@ export const AppShell = ({ mode }) => (
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <NavLink to="/dashboard" className="flex items-center gap-2.5" data-testid="header-logo">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white"><GraduationCap className="h-5 w-5" /></span>
-          <span className="leading-none">
+          <span className="hidden leading-none min-[400px]:block">
             <span className="block text-lg font-extrabold tracking-tight text-slate-900">I-academy</span>
             <span className="block text-[10px] font-bold tracking-[0.12em] text-amber-600">ENTREPRENEURSHIP</span>
           </span>

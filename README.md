@@ -7,7 +7,7 @@
 - [x] Phase 1：認証・ロール・プロフィール・DB基盤・シードデータ
 - [x] Phase 2：学生側（講座一覧・おすすめ・講座詳細・振り返り・おすすめ度）
 - [x] Phase 3：フォーラム・相談・経年自己アセスメント（＋最終成果物）
-- [ ] Phase 4：教員側ダッシュボード・データ閲覧・コンピテンシー評価
+- [x] Phase 4：教員側ダッシュボード・データ閲覧・コンピテンシー評価
 - [ ] Phase 5：管理機能・権限テスト・仕上げ
 
 ## 起動方法（ローカル）
@@ -75,8 +75,7 @@ yarn start
 | consultations | 相談（mode: online/offline, content, status, status_history） |
 | self_assessments | 自己アセスメント（実施ごとに1件、answers[competency_id, level_id]） |
 | deliverables | 成果物（kind, url, text。保存ごとに新版を追加） |
-
-Phase 4 で teacher_assessments を追加します。
+| teacher_assessments | 教員によるコンピテンシー評価（student_id, deliverable_kind, deliverable_id, answers, comment, teacher_id）。学生向けAPIからは返さない |
 
 ## テストデータ
 ```bash
