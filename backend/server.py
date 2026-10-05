@@ -9,7 +9,7 @@ from fastapi import FastAPI, APIRouter  # noqa: E402
 from starlette.middleware.cors import CORSMiddleware  # noqa: E402
 
 from core import client  # noqa: E402
-from seed import create_indexes, seed_masters  # noqa: E402
+from seed import create_indexes, seed_masters, apply_migrations  # noqa: E402
 from routes import auth, masters, student, teacher, admin  # noqa: E402
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
@@ -40,6 +40,7 @@ app.add_middleware(
 async def startup():
     await create_indexes()
     await seed_masters()
+    await apply_migrations()
 
 
 @app.on_event("shutdown")

@@ -6,7 +6,7 @@
 ロール：学生/教員/管理者。教員・管理者は許可リストのみ。学生は自分のデータのみ。全データはMongoDB、履歴は上書きせず蓄積。マスタは初回シード後DBから表示。UIは日本語、モックのデザイン踏襲。各フェーズ後に確認、確認が済むまで次に進まない。（全文は会話ログ参照）
 
 ## User choices (defaults; user did not answer the intake)
-Google（Emergent）＋登録済みメール/パスワード併用、AIはClaude（Emergent LLM key）、管理者 yoshida.rio.ccb@osaka-u.ac.jp、資料はURL＋ファイル、Phase 1 から順に。
+Google（Emergent）＋登録済みメール/パスワード併用、AIはClaude（Emergent LLM key）、管理者 yoshida.rio.osaka21@gmail.com、資料はURL＋ファイル、Phase 1 から順に。
 
 ## Architecture
 - backend: server.py / core.py（db・セッション認証・require_roles）/ seed.py + seed_data.py / routes/{auth,masters,student,teacher,admin}.py / scripts/{seed_test_accounts,purge_test_data}.py

@@ -1,6 +1,7 @@
 import os
 from core import db, now
-from seed_data import PHASES, PERSONAS, COURSES, RUBRIC_LEVELS, COMPETENCIES, CONSENT_DOCUMENT
+from seed_data import (PHASES, PERSONAS, COURSES, RUBRIC_LEVELS, COMPETENCIES, CONSENT_DOCUMENT,
+                       FRIENDLY_TITLES)
 
 
 async def _insert_missing(collection: str, key: str, docs: list):
@@ -27,17 +28,39 @@ async def create_indexes():
     await db.rubric_levels.create_index("id", unique=True)
 
 
+async def _friendly_titles():
+    for i, (pid, _) in enumerate(PERSONAS):
+        text, title = FRIENDLY_TITLES[i]
+        await db.personas.update_one({"id": pid}, [{"$set": {
+            "description": {"$ifNull": ["$description", "$text"]}, "text": text, "updated_at": now()}}])
+        await db.courses.update_one({"id": f"course-{i + 1:02d}"}, [{"$set": {
+            "academic_title": {"$ifNull": ["$academic_title", "$title"]}, "title": title, "updated_at": now()}}])
+
+
+MIGRATIONS = [("2026-10-05-friendly-titles", _friendly_titles)]
+
+
+async def apply_migrations():
+    """One-time data migrations for already-seeded DBs (recorded in `migrations`)."""
+    for mid, fn in MIGRATIONS:
+        if await db.migrations.find_one({"id": mid}):
+            continue
+        await fn()
+        await db.migrations.insert_one({"id": mid, "applied_at": now(), "created_at": now(), "updated_at": now()})
+
+
 async def seed_masters():
     """Insert seed masters only when missing, so admin edits in DB are never overwritten."""
     await _insert_missing("phases", "id", PHASES)
     await _insert_missing("personas", "id", [
-        {"id": pid, "text": text, "order": i + 1, "phase": "pre" if i < 8 else "main", "active": True}
+        {"id": pid, "text": FRIENDLY_TITLES[i][0], "description": text, "order": i + 1,
+         "phase": "pre" if i < 8 else "main", "active": True}
         for i, (pid, text) in enumerate(PERSONAS)
     ])
     await _insert_missing("courses", "id", [
         {
             "id": f"course-{i + 1:02d}", "number": i + 1, "order": i + 1,
-            "phase": "pre" if i < 8 else "main", "title": title,
+            "phase": "pre" if i < 8 else "main", "title": FRIENDLY_TITLES[i][1], "academic_title": title,
             "questions": [{"id": f"q-{i + 1:02d}-1", "text": question, "order": 1}],
             "keywords": keywords, "persona_id": persona_id, "context": "",
             "video_urls": [], "workshop_url": "", "consult_form_url": "",
