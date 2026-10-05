@@ -1,0 +1,38 @@
+{
+  "summary": "i-academy LMS Phase 3 (フォーラム/相談/経年自己アセスメント/最終成果物) backend + frontend testing. Added /app/backend/tests/test_phase3_records.py — 25 pytest tests, all passing — covering: (a) forum: 401 unauth, learning requires valid course (422 for missing/unknown), blank body 422, student post, kind+course filter, teacher post sets author_role=teacher, comment 404, comment create+count update, blank comment 422; (b) consultations: teacher 403 on both POST+GET, create online, invalid mode/content/course 422, student1 cannot see student2's; (c) self-assessments: missing competencies 422 with Japanese error containing 未回答, invalid level L9 422, create appends, GET ascending, student isolation; (d) deliverables: both-empty 422, non-http(s) URL 422, bad kind 422, versions increment with latest URL, text-only save OK. Frontend tested via Playwright on preview URL as test.student2 (login via POST /api/auth/login cookie): /student/courses journey layout (data-testid=course-grid, no 3-col grid), 16 cards, recommend badge present (2 instances — featured hero + inline marker, matches iter_2 note), assessment CTA linked to /student/assessment, mobile 390px → no horizontal overflow (bodyWidth=viewport=390). /student/forum: all 3 kind chips, learning-without-course inline error 学習コメントには講座（#）を選択してください, select course-05 → post TEST_forum_from_e2e_s2 appears, filter chips (all/learning/ichallenge/idea) and course filter dropdown render, toggle comments → reply TEST_reply_from_e2e → count 0→1件. Course detail /student/courses/course-05: 相談する → dialog opens → no-mode validation 面談の種類を選択してください → no-content validation 相談内容を入力してください → online + content TEST_consult_from_e2e → success toast + dialog closes. /student/deliverables: invalid ftp:// URL → stays at prior version (toast error); https://example.com/TEST_e2e_v1 → version increments; second https save → version+1. /student/assessment: start → 7 L3 選択 → submit → radar section + table render; table shows 2 columns (2 submissions this session), radar shows 2 series + legend 2026/10/5 and 2026/10/5（最新）. Partial submit (6/7) toasts 未回答の項目があります（6/7）. No critical issues found.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/student/assessment sticky bottom bar", "issues": ["Sticky submit bar can overlap the last competency's bottom option on small viewports; works but required scroll+small wait to click the last button in automation. Low priority UX nit — consider adding bottom-padding to the scroll container equal to the sticky bar height."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_phase3_records.py",
+    "/app/test_reports/pytest/phase3_results.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "routes/forum.py: learning-kind course_id enforcement is in the handler (not Pydantic) and both missing + non-existent course map to the same 422 message — good UX. _author() reads student_profiles for the display name; staff fallback to user.name or '教員' is sensible.",
+    "routes/records.py ConsultIn: course_id is optional at model level but the dialog always sends one — fine. mode is Literal (good). content.strip validation applied in field_validator. Status set to 'open' with status_history seeded — forward-compat for teacher workflow (Phase 4).",
+    "routes/records.py AssessmentIn: answers is Dict[str,str] with no model-level validation; handler loads competencies+rubric_levels each call. Reasonable. Error message '未回答のコンピテンシーがあります：…' concatenates names — good for UX.",
+    "routes/records.py DeliverableIn: url validator accepts empty, both-empty check is handler-level with 422 — correct. kind is Literal (good). GET /deliverables aggregates in-process (OK for low volume) and returns stable 3-kind shape even with no history.",
+    "DeliverablesPage: duplicates url validation client-side (/^https?:\\/\\//) matching server; good. Shows '最終更新：…（N回目）' per spec.",
+    "AssessmentPage/Form: calls /masters/competencies + /masters/rubric-levels + history in parallel on mount (good). Partial submission blocked client-side with toast; server also 422s with names (defense in depth).",
+    "ForumComposer: course select only shown for kind=learning, body is 4000-char capped, learning kind clears course_id in payload only when non-learning (actually sends null) — matches server.",
+    "ForumPage: filter is a controlled object with empty-string sentinel; querystring built by stripping falsy values — clean.",
+    "ConsultDialog: validates mode+content client-side and relies on server for course_id check; shows error inline (not toast) — consistent with ForumComposer.",
+    "Journey.jsx: zig-zag layout correctly implemented; parent has overflow-x-hidden preventing horizontal scroll on mobile — verified at 390px (no overflow).",
+    "StudentCourses: recommend badge appears in BOTH the featured hero AND the inline journey marker — expected per iter_2 note. If main agent wants to dedupe, scope the badge to one.",
+    "Teacher Phase-4 note (consultation list/status + dashboards) remains unbuilt — intentional per request."
+  ],
+  "updated_files": ["/app/backend/tests/test_phase3_records.py"],
+  "success_rate": {"backend": "25/25 = 100%", "frontend": "100% of Phase 3 flows tested"},
+  "test_credentials": "test.student1/test.student2/test.teacher/test.admin @example.com password IAcademy-Test-2026 (see /app/memory/test_credentials.md). Login was done via POST /api/auth/login (sets session_token cookie) rather than the UI login dialog.",
+  "seed_data_creation": "Several TEST_-prefixed rows written to live DB during testing (not cleaned): forum_posts (TEST_learning_from_student2, TEST_teacher_idea, TEST_forum_from_e2e_s2 by student2), forum_comments (TEST_reply_s1 by student1, TEST_reply_teacher by teacher, TEST_reply_from_e2e by student2), consultations (TEST_consult_online, TEST_s2_only, TEST_consult_from_e2e by student2), self_assessments (2 full L3 records + 1 record with comp-1=L5 from backend tests; +2 UI records for student2), deliverables (portfolio: 2 backend https://example.com/TEST_v1 and v2 + 2 UI https://example.com/TEST_e2e_v1 and v2; pitch_slide text TEST_only_text). All owned by test.student2 (or teacher for the one idea post). Student1 only has TEST_reply_s1. These can be purged by running `cd /app/backend && python -m scripts.purge_test_data --yes` or by filtering TEST_ prefix in the collections.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Phase 3 regression file is /app/backend/tests/test_phase3_records.py (uses pytest-xdist loadscope, module-scoped sessions). Phase 2 file: /app/backend/tests/test_phase2_learning.py. Phase 1 auth: /app/backend/tests/backend_test.py. Login in frontend tests is best done via POST /api/auth/login against the preview URL (sets session_token httpOnly cookie), NOT the modal — the modal path works but is slower. test.student2 persona is P05 (set during Phase 2 and reverted). Phase 4 teacher-side consultation workflow (status transitions, teacher dashboards) is not built yet — don't test it.",
+  "rca_of_the_issue": "N/A — no bugs reproduced. One flaky-automation note: on the first assessment run, Playwright timed out clicking comp-7's L3 option because the sticky submit bar at the viewport bottom intercepted the pointer at the scroll position landed after click 6. Mitigated in the second run with page.wait_for_timeout(80) between clicks + a taller viewport. Not a product bug but worth padding the scroll container with the sticky-bar height for better real-user ergonomics."
+}

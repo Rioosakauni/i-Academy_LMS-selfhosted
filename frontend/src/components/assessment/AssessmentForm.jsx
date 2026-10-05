@@ -44,7 +44,7 @@ export const AssessmentForm = ({ competencies, levels, onSaved, onCancel }) => {
   };
 
   return (
-    <div className="mt-8 space-y-4" data-testid="assessment-form">
+    <div className="mt-8 space-y-4 pb-24" data-testid="assessment-form">
       <p className="text-sm text-slate-600">各コンピテンシーについて、いまの自分に最も近い段階を選んでください。</p>
       {competencies.map((c, i) => (
         <CompetencyQuestion key={c.id} comp={c} index={i} levels={levels} value={answers[c.id]} onChange={(v) => setAnswers({ ...answers, [c.id]: v })} />

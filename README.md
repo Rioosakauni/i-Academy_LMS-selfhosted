@@ -6,7 +6,7 @@
 ## 実装状況
 - [x] Phase 1：認証・ロール・プロフィール・DB基盤・シードデータ
 - [x] Phase 2：学生側（講座一覧・おすすめ・講座詳細・振り返り・おすすめ度）
-- [ ] Phase 3：フォーラム・相談・経年自己アセスメント
+- [x] Phase 3：フォーラム・相談・経年自己アセスメント（＋最終成果物）
 - [ ] Phase 4：教員側ダッシュボード・データ閲覧・コンピテンシー評価
 - [ ] Phase 5：管理機能・権限テスト・仕上げ
 
@@ -70,8 +70,13 @@ yarn start
 | reflections | 振り返り（summary, level 30/50/80/100） |
 | course_ratings | おすすめ度（1〜5、reflection_idで紐づけ） |
 | migrations | 適用済みデータ移行の記録 |
+| forum_posts | フォーラム投稿（kind: learning/ichallenge/idea, course_id, author_role） |
+| forum_comments | 返信（post_id, author_role） |
+| consultations | 相談（mode: online/offline, content, status, status_history） |
+| self_assessments | 自己アセスメント（実施ごとに1件、answers[competency_id, level_id]） |
+| deliverables | 成果物（kind, url, text。保存ごとに新版を追加） |
 
-Phase 3以降で forum_posts, forum_comments, consultations, self_assessments, teacher_assessments, deliverables を追加します。
+Phase 4 で teacher_assessments を追加します。
 
 ## テストデータ
 ```bash
