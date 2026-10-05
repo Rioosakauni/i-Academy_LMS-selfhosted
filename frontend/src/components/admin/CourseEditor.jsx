@@ -35,7 +35,7 @@ export const CourseEditor = ({ course, personas, competencies, onSaved }) => {
         title: f.title, academic_title: f.academic_title || "", phase: f.phase || "pre", persona_id: f.persona_id, context: f.context || "",
         keywords: f.keywords.split(/[,、\s]+/).filter(Boolean), questions: f.questions.filter((q) => q.text.trim()),
         video_urls: f.video_urls.split("\n").map((s) => s.trim()).filter(Boolean), workshop_url: f.workshop_url || "",
-        consult_form_url: f.consult_form_url || "", competency_ids: f.competency_ids || [], ai_prompt: f.ai_prompt || "", active: f.active !== false,
+        consult_form_url: f.consult_form_url || "", has_workshop: !!f.has_workshop, competency_ids: f.competency_ids || [], ai_prompt: f.ai_prompt || "", active: f.active !== false,
       };
       const { data } = course.id ? await api.put(`/admin/courses/${course.id}`, body) : await api.post("/admin/courses", body);
       toast.success("保存しました");
@@ -77,6 +77,7 @@ export const CourseEditor = ({ course, personas, competencies, onSaved }) => {
         <F label="ワークショップ（GoogleフォームURL）"><Input value={f.workshop_url || ""} placeholder="https://" onChange={(e) => set("workshop_url", e.target.value)} data-testid="course-workshop-input" /></F>
         <F label="相談用フォームURL"><Input value={f.consult_form_url || ""} placeholder="https://" onChange={(e) => set("consult_form_url", e.target.value)} data-testid="course-consult-form-input" /></F>
       </div>
+      <label className="flex items-center gap-2 text-sm font-bold"><Checkbox checked={!!f.has_workshop} onCheckedChange={(v) => set("has_workshop", !!v)} data-testid="course-has-workshop-checkbox" /> ワークショップ（オプション）を表示する <span className="text-xs font-normal text-slate-400">URL未設定の場合は「参加フォーム準備中」と表示</span></label>
       <div>
         <p className="text-sm font-bold text-slate-800">紐づくコンピテンシー</p>
         <div className="mt-2 flex flex-wrap gap-3">

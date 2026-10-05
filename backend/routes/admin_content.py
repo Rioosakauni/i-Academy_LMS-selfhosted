@@ -36,6 +36,7 @@ class CourseIn(BaseModel):
     video_urls: List[str] = Field(default_factory=list)
     workshop_url: str = Field(default="", max_length=1000)
     consult_form_url: str = Field(default="", max_length=1000)
+    has_workshop: bool = False
     competency_ids: List[str] = Field(default_factory=list)
     ai_prompt: str = Field(default="", max_length=8000)
     active: bool = True

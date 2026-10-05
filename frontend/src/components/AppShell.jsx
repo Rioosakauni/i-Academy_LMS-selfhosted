@@ -51,9 +51,14 @@ const ModeToggle = ({ mode }) => {
       <button className={cls(mode === "student")} onClick={toStudent} aria-label="学生画面" data-testid="mode-toggle-student">
         <GraduationCap className="h-4 w-4" /> <span className="hidden sm:inline">学生</span>
       </button>
-      <button className={cls(mode !== "student")} onClick={() => navigate("/teacher")} aria-label="教員画面" data-testid="mode-toggle-teacher">
+      <button className={cls(mode === "teacher")} onClick={() => navigate("/teacher")} aria-label="教員画面" data-testid="mode-toggle-teacher">
         <Users className="h-4 w-4" /> <span className="hidden sm:inline">教員</span>
       </button>
+      {me.roles.includes("admin") && (
+        <button className={cls(mode === "admin")} onClick={() => navigate("/admin/courses")} aria-label="管理画面" data-testid="mode-toggle-admin">
+          <Settings className="h-4 w-4" /> <span className="hidden sm:inline">管理</span>
+        </button>
+      )}
     </div>
   );
 };

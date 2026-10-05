@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Bot, ChevronDown, Loader2, Save } from "lucide-react";
+import { ChevronDown, Loader2, Save, Sparkles, Bot } from "lucide-react";
 import { toast } from "sonner";
 import { Textarea } from "@/components/ui/textarea";
 import { api, fmtDate, formatErr } from "@/lib/api";
@@ -65,16 +65,15 @@ export const QuestionBlock = ({ courseId, question, index, initialText, feedback
   const mine = feedbacks.filter((f) => f.question_id === question.id);
   const shown = live || (busy !== "ai" && mine[0]?.response);
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" data-testid={`question-block-${question.id}`}>
-      <p className="text-xs font-bold tracking-widest text-amber-600">問い {index + 1}</p>
-      <p className="mt-1 text-lg font-extrabold leading-snug text-slate-900">{question.text}</p>
+    <div data-testid={`question-block-${question.id}`}>
+      <p className="rounded-xl bg-indigo-50 px-4 py-3 text-sm font-semibold leading-relaxed text-indigo-950 sm:text-base">{question.text}</p>
       <label className="mt-5 block text-sm font-bold text-slate-800" htmlFor={`entry-${question.id}`}>あなたの考え</label>
       <Textarea id={`entry-${question.id}`} rows={5} maxLength={4000} value={text} onChange={(e) => setText(e.target.value)}
         placeholder="思ったこと、気づいたことを自由に書いてみましょう" className="mt-2" data-testid={`entry-input-${question.id}`} />
       <div className="mt-3 flex flex-wrap gap-2">
         <button type="button" onClick={askAI} disabled={!!busy} data-testid={`ai-feedback-button-${question.id}`}
           className="flex items-center gap-2 rounded-full bg-slate-900 px-5 py-2.5 text-sm font-bold text-white transition-transform hover:scale-[1.02] disabled:opacity-50">
-          {busy === "ai" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Bot className="h-4 w-4" />} AIフィードバック
+          {busy === "ai" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />} AIフィードバックをもらう
         </button>
         <button type="button" onClick={save} disabled={!!busy} data-testid={`entry-save-button-${question.id}`}
           className="flex items-center gap-2 rounded-full border border-slate-300 px-5 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50">

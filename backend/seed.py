@@ -54,8 +54,13 @@ async def _rubric_v2():
                 "updated_at": now()}})
 
 
+async def _workshop_option():
+    for i in range(16):
+        await db.courses.update_one({"id": f"course-{i + 1:02d}"}, {"$set": {"has_workshop": i < 8, "updated_at": now()}})
+
+
 MIGRATIONS = [("2026-10-05-friendly-titles", _friendly_titles), ("2026-10-05-friendly-titles-v2", _friendly_titles),
-              ("2026-10-05-rubric-v2", _rubric_v2)]
+              ("2026-10-05-rubric-v2", _rubric_v2), ("2026-10-05-workshop-option", _workshop_option)]
 
 
 async def apply_migrations():
@@ -81,7 +86,7 @@ async def seed_masters():
             "phase": "pre" if i < 8 else "main", "title": FRIENDLY_TITLES[i][1], "academic_title": title,
             "questions": [{"id": f"q-{i + 1:02d}-1", "text": question, "order": 1}],
             "keywords": keywords, "persona_id": persona_id, "context": "",
-            "video_urls": [], "workshop_url": "", "consult_form_url": "",
+            "video_urls": [], "workshop_url": "", "consult_form_url": "", "has_workshop": i < 8,
             "competency_ids": [], "ai_prompt": "", "active": True,
         }
         for i, (title, question, keywords, persona_id) in enumerate(COURSES)

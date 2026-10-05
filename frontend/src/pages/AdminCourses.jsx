@@ -12,7 +12,11 @@ export default function AdminCourses() {
 
   useEffect(() => {
     Promise.all([api.get("/admin/courses"), api.get("/admin/personas"), api.get("/admin/competencies")])
-      .then(([c, p, k]) => { setM({ courses: c.data, personas: p.data, competencies: k.data }); setSelected(c.data[0]?.id || null); })
+      .then(([c, p, k]) => {
+        setM({ courses: c.data, personas: p.data, competencies: k.data });
+        const want = new URLSearchParams(window.location.search).get("course");
+        setSelected(c.data.some((x) => x.id === want) ? want : c.data[0]?.id || null);
+      })
       .catch((e) => toast.error(formatErr(e)));
   }, []);
 
