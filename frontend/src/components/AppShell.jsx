@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
-import { BookOpen, ChevronDown, GraduationCap, Inbox, LineChart, LogOut, MessageSquare, NotebookPen, Package, Settings, Star, User, Users } from "lucide-react";
+import { BookOpen, CalendarDays, ChevronDown, Database, GraduationCap, Inbox, Layers, LineChart, LogOut, MessageSquare, NotebookPen, Package, Settings, Star, User, Users } from "lucide-react";
 import { toast } from "sonner";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
@@ -22,7 +22,13 @@ const TABS = {
     { to: "/teacher/consultations", label: "相談一覧", icon: Inbox, id: "consultations" },
     { to: "/teacher/forum", label: "フォーラム", icon: MessageSquare, id: "teacher-forum" },
   ],
-  admin: [{ to: "/admin", label: "教員・管理者登録", icon: Settings, id: "staff" }],
+  admin: [
+    { to: "/admin", label: "教員・管理者", icon: Settings, id: "staff", end: true },
+    { to: "/admin/events", label: "イベント", icon: CalendarDays, id: "admin-events" },
+    { to: "/admin/courses", label: "講座", icon: BookOpen, id: "admin-courses" },
+    { to: "/admin/masters", label: "マスタ", icon: Layers, id: "admin-masters" },
+    { to: "/admin/data", label: "AI・データ", icon: Database, id: "admin-data" },
+  ],
 };
 
 const ModeToggle = ({ mode }) => {

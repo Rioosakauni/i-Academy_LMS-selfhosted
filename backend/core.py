@@ -93,3 +93,17 @@ def require_roles(*roles):
             raise HTTPException(403, "この操作を行う権限がありません")
         return user
     return dep
+
+
+async def purge_users(ids: list) -> dict:
+    """Delete users and every record they own (test-data cleanup)."""
+    owner = {"$or": [{"user_id": {"$in": ids}}, {"author_id": {"$in": ids}}, {"student_id": {"$in": ids}},
+                     {"teacher_id": {"$in": ids}}]}
+    posts = [p["id"] for p in await db.forum_posts.find({"author_id": {"$in": ids}}, {"_id": 0, "id": 1}).to_list(100000)]
+    counts = {"forum_comments_on_posts": (await db.forum_comments.delete_many({"post_id": {"$in": posts}})).deleted_count}
+    for col in USER_DATA_COLLECTIONS:
+        counts[col] = (await db[col].delete_many(owner)).deleted_count
+    emails = [u["email"] for u in await db.users.find({"id": {"$in": ids}}, {"_id": 0, "email": 1}).to_list(100000)]
+    counts["users"] = (await db.users.delete_many({"id": {"$in": ids}})).deleted_count
+    counts["staff_allowlist"] = (await db.staff_allowlist.delete_many({"email": {"$in": emails}, "is_test": True})).deleted_count
+    return counts

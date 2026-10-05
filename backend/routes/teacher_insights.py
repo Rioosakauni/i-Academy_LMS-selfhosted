@@ -55,16 +55,36 @@ async def list_reflections(course_id: str | None = None, user_id: str | None = N
     return await _reflections(course_id, user_id, date_from, date_to)
 
 
+async def _thoughts(rows: list) -> dict:
+    """各振り返り時点での「あなたの考え」（問いごとの最新）を返す。"""
+    if not rows:
+        return {}
+    entries = await db.learner_entries.find(
+        {"user_id": {"$in": list({r["user_id"] for r in rows})}, "course_id": {"$in": list({r["course_id"] for r in rows})}},
+        {"_id": 0}).sort("created_at", 1).to_list(50000)
+    questions = {q["id"]: q["text"] for c in await db.courses.find({}, {"_id": 0, "questions": 1}).to_list(500)
+                 for q in c.get("questions", [])}
+    result = {}
+    for r in rows:
+        latest = {}
+        for e in entries:
+            if e["user_id"] == r["user_id"] and e["course_id"] == r["course_id"] and e["created_at"] <= r["created_at"]:
+                latest[e["question_id"]] = e["text"]
+        result[r["id"]] = "\n\n".join(f"【問い】{questions.get(q, '')}\n{t}" for q, t in latest.items())
+    return result
+
+
 @router.get("/reflections.csv")
 async def reflections_csv(course_id: str | None = None, user_id: str | None = None, date_from: str | None = None,
                           date_to: str | None = None, _: dict = Depends(teacher_only)):
     rows = await _reflections(course_id, user_id, date_from, date_to)
+    thoughts = await _thoughts(rows)
     buf = io.StringIO()
     w = csv.writer(buf)
-    w.writerow(["日時", "学生名", "学生ID", "講座", "学習進捗", "おすすめ度", "理解したことのまとめ"])
+    w.writerow(["日時", "学生名", "学生ID", "講座", "学習進捗", "おすすめ度", "理解したことのまとめ", "あなたの考え"])
     for r in rows:
         w.writerow([r["created_at"].astimezone(JST).strftime("%Y-%m-%d %H:%M"), r["student_name"], r["user_id"],
-                    r["course_title"], r["level_label"], r["rating"] or "", r["summary"]])
+                    r["course_title"], r["level_label"], r["rating"] or "", r["summary"], thoughts.get(r["id"], "")])
     return Response("\ufeff" + buf.getvalue(), media_type="text/csv; charset=utf-8",
                     headers={"Content-Disposition": 'attachment; filename="reflections.csv"'})
 

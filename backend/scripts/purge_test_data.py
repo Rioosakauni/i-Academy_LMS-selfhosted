@@ -8,7 +8,7 @@ from dotenv import load_dotenv
 
 load_dotenv(Path(__file__).parent.parent / ".env")
 
-from core import db, USER_DATA_COLLECTIONS  # noqa: E402
+from core import db, purge_users  # noqa: E402
 
 
 async def main(names, yes):
@@ -19,13 +19,7 @@ async def main(names, yes):
     if not ids or not yes:
         print("削除するには --yes を付けて実行してください" if ids else "対象なし")
         return
-    for col in USER_DATA_COLLECTIONS:
-        field = "user_id"
-        res = await db[col].delete_many({"$or": [{field: {"$in": list(ids)}}, {"author_id": {"$in": list(ids)}},
-                                                 {"student_id": {"$in": list(ids)}}]})
-        print(col, res.deleted_count)
-    print("users", (await db.users.delete_many({"id": {"$in": list(ids)}})).deleted_count)
-    print("staff_allowlist", (await db.staff_allowlist.delete_many({"is_test": True})).deleted_count)
+    print(await purge_users(list(ids)))
 
 
 if __name__ == "__main__":
