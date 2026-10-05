@@ -1,0 +1,25 @@
+{
+  "summary": "Phase 6 (iteration 6) frontend-focused regression after course detail redesign + mode-toggle-admin + has_workshop migration. All 6 requested flows pass. (1) student1 course-01 shows workshop-card with workshop-pending (no URL yet), course-09 shows NO workshop-card; reflection modal → submit (summary+level 50+rating 4) → forum-prompt + reflection-item appended + API persists; consult-button opens ConsultDialog; no horizontal overflow at 1920 (body.scrollWidth=1920) nor 390 (body.scrollWidth=390). (2) PUT /api/admin/courses/course-01 with workshop_url=https://forms.gle/TEST + video_urls=[youtube] as test.admin → student1 view of course-01 renders [data-testid=workshop-button] (href=https://forms.gle/TEST, target=_blank) and 1 embedded iframe inside [data-testid=videos-section]; then restored to original (workshop_url='', video_urls=[], has_workshop=True). (3) PUT /api/admin/courses/course-02 has_workshop=false → student1 view of course-02 shows NO workshop-card; then restored to has_workshop=true. (4) Admin: created event (title TEST_phase6_evt, url https://example.com/test-event) via UI /admin/events (event-title-input/event-url-input/event-submit-button); student1 /student/courses events-section includes TEST_phase6_evt; then deleted via API (DELETE /api/admin/events/{id} → {ok:true}); verified 0 TEST events remain. (5) test.teacher sees mode-toggle + mode-toggle-teacher + mode-toggle-student, does NOT see mode-toggle-admin. (6) test.admin on /admin shows mode-toggle-admin; clicking it navigates to /admin/courses. (7) Admin visiting /student/courses/course-01 (after start-student + profile create) shows admin-edit-course-link with href=/admin/courses?course=course-01; clicking it navigates to /admin/courses?course=course-01 and the course-editor pre-selects course-01 (course-title-input populated with 自分が大切にしたいことは誰がどうやって決めている？). Zero console errors across all pages.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/test_reports/iteration_6.json"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "CourseDetail.jsx condition `(course.has_workshop || course.workshop_url)` is correct: shows the card when either flag is on or url exists; WorkshopCard renders button vs pending based on url. Fine.",
+    "ModeToggle: `me.roles.includes('admin')` gates mode-toggle-admin — matches requirement that teacher-only users don't see it. Verified behaviorally.",
+    "admin-edit-course-link: `/admin/courses?course=${course.id}` — AdminCourses must read the ?course= param and preselect; verified via UI (editor renders with course-01 title).",
+    "ReflectionDialog requires BOTH level and rating; the UI testids reflection-level-* / star-* cover both. Minor: form.rating defaults to 0 silently (no visual hint); good enough.",
+    "WorkshopCard `target=_blank rel=noopener noreferrer` — correct for external link; opens new tab per spec."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "n/a (frontend-only)", "frontend": "100% (6/6 flows pass)"},
+  "test_credentials": "see /app/memory/test_credentials.md; used test.student1 (read-only), test.student2 (created+deleted TEST_振り返りB on course-02 and TEST_学生B profile), test.teacher, test.admin.",
+  "seed_data_creation": "During test: (a) PUT course-01 workshop_url/video_urls → restored to original ('', []). (b) PUT course-02 has_workshop=false → restored to true. (c) Created+deleted event TEST_phase6_evt (via UI + API). (d) Created test.student2 student_profile TEST_学生B + 1 reflection TEST_振り返りB on course-02 → deleted via direct Mongo (reflections, student_profiles, student_profile_history, consent_records all removed). (e) Created test.admin student_profile for student-view test → deleted + reset admin roles to [teacher, admin]. Verified post-cleanup: course-01/02/08 has_workshop=true workshop_url='' videos=[]; course-09 has_workshop=false (migration intact).",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Phase 6 regression focus: CourseDetail single-column redesign, mode-toggle-admin visibility rules, admin-edit-course-link preselection, has_workshop migration (courses 01-08 true, 09+ false). Admin edits require full CourseIn payload (all fields); use /api/admin/courses GET to fetch original then PUT with has_workshop toggle to avoid losing data. test.student1 belongs to the human user — do NOT create reflections/entries on it; use test.student2 (create profile via PUT /api/student/profile with consent_agreed=true + persona_id P01 + concerns=['career']). Mongo cleanup script template is in iteration_6 chat log."
+}
