@@ -120,7 +120,7 @@ export default function StudentProfile() {
         </div>
         <div>
           <p className="mb-3 text-sm font-bold text-slate-800">現在地 <span className="font-normal text-slate-400">— いまのあなたに一番近いのは？</span></p>
-          <PersonaPicker phases={masters.phases} personas={masters.personas} courses={masters.courses} value={form.persona_id} onChange={(v) => set("persona_id", v)} />
+          <PersonaPicker personas={masters.personas} courses={masters.courses} value={form.persona_id} onChange={(v) => set("persona_id", v)} />
           {errors.persona && <p className="mt-2 text-xs font-medium text-red-600" data-testid="error-persona">{errors.persona}</p>}
           {!first && <p className="mt-2 text-xs text-slate-400">現在地を変更すると、おすすめ講座が更新されます。</p>}
         </div>

@@ -37,7 +37,7 @@ async def _friendly_titles():
             "academic_title": {"$ifNull": ["$academic_title", "$title"]}, "title": title, "updated_at": now()}}])
 
 
-MIGRATIONS = [("2026-10-05-friendly-titles", _friendly_titles)]
+MIGRATIONS = [("2026-10-05-friendly-titles", _friendly_titles), ("2026-10-05-friendly-titles-v2", _friendly_titles)]
 
 
 async def apply_migrations():
