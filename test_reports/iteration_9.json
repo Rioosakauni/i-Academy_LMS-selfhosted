@@ -1,0 +1,31 @@
+{
+  "summary": "Phase 7+8+Ratings validated end-to-end against the preview URL. Wrote /app/backend/tests/test_phase7_8_eco.py (27 pytest tests, parallel xdist, all PASSED in ~5s) covering: (1) SECURITY — every /api/startup/* endpoint (members, members/{anon}, matches, matches/{id}/messages, requests, ratings, 403/404 variants) scanned for PII strings '吉田里緒テスト', '大阪大学', 'innovators', 'test.student1@example.com', 'user_20dcf71bd498' — zero leaks; startup/members payload keys restricted to {anon_id,interests,intro,portfolio_type,portfolio,matched_tags,score,relation,match_id,request_id}; anon_id matches ^M-[A-Z0-9]{4}$. (2) Role conflicts: member→POST /api/startup/apply ⇒ 409; startup→POST /api/auth/start-member ⇒ 409. (3) Admin tag CRUD + 409 on dup name + inactive hidden from public /api/tags; non-admin ⇒ 403. (4) Startup needs CRUD (create/update/delete, 404 on re-delete). (5) Public profile PII rejection: intro containing '吉田里緒テスト' or '大阪大学' ⇒ 422 with '個人が特定される情報は入力できません'. (6) Visibility consent gating: mode=all without consent ⇒ 400. (7) Admin reports endpoint accessible to admin only; /api/mentor/member-ratings staff-only. (8) Member rate invalid ref ⇒ 400; rating-targets returns {mentors,startups}. (9) Startup non-matched match_id ⇒ 404; startup posts message succeeds. (10) /api/member/startups returns org_name+needs; profile view by startup logs and appears in /api/member/profile-views with org_name 'TEST_ローカルラボ'. Frontend Playwright probe on preview URL: logged in as startup1 → /startup, /startup/members, /startup/matches pages render with zero PII in full page.content(); member-detail-dialog opens for M-2YV7 and shows only anon_id + tags + 自己紹介 + portfolio (screenshot verified). Mediation-notice present on /member/public-profile, /member/startups, /member/matches. Admin /admin/startups shows 9 admin-startup-* rows; /admin/tags shows 21 tag-name-* rows (20 seeded + 1 TEST_tag_* residue from CRUD test).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/member/ratings", "issues": ["mediation-notice is NOT rendered here; spec lists it only for public profile/startups/matches/startup pages so this may be intentional, but confirm whether ratings page should also carry the notice for consistency."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_phase7_8_eco.py", "/app/test_reports/pytest/phase7_8.xml"],
+  "action_items": [
+    "(Optional) Admin /api/admin/reports response currently joins member display name from db.student_profiles into 'member_name' field. This is correctly admin-only, but ensure UI never renders this on startup side. Verified startup-side endpoints do NOT include this. No action required unless admin UI accidentally proxies to startup.",
+    "(Nice-to-have) Ratings page could carry the mediation-notice banner for consistency with the other eco pages."
+  ],
+  "critical_code_review_comments": [
+    "routes/startup.py uses a strict PUBLIC_PROJECTION {anon_id,interests,intro,portfolio_type,portfolio} on every member read + public_member() wrapper. Combined with endpoint-level approved() gate, it is the single choke point preventing PII leaks. Good design — all 7 startup endpoints route through this projection or raise 404 with no body. Verified empirically.",
+    "routes/member_eco.py send_interest guards: member must have consented + intro before sending interest to a startup. Match collapses via reverse-request detection in eco.send_interest — correct.",
+    "routes/admin_eco.py admin_reports joins student_profiles name — this is fine because /api/admin/reports is admin_only. Startups' /api/startup/* never touches student_profiles.",
+    "eco.pii_terms() tokenizes affiliation on CJK separators and length>=2 — effective at catching '大阪大学' from '大阪大学innovators学科'. find_pii strips whitespace & lowercases — robust against spacing attacks.",
+    "eco.delete_startup_cascade correctly cleans match_requests, matches, messages, profile_view_logs, reports, member_ratings, startup_needs. Good."
+  ],
+  "updated_files": ["/app/backend/tests/test_phase7_8_eco.py"],
+  "success_rate": {"backend": "100% (27/27)", "frontend": "100% of in-scope flows verified"},
+  "test_credentials": "test.student1 / test.student2 / test.teacher / test.admin / test.startup1 / test.startup2 — password IAcademy-Test-2026 (see /app/memory/test_credentials.md). All tested successfully.",
+  "seed_data_creation": "Pytest created and left behind one TEST_tag_* in db.tags (inactive) to validate active-only filtering in /api/tags. One TEST_need (deleted). test.startup2 may have been promoted from 'can_apply' to 'pending' with org_name='TEST_PendingCo' if it was still unapplied at run time. No writes to real member data or yoshida.rio.osaka21@gmail.com data.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Core PII-safety test lives in TestStartupPIISecurity; the fixtures reuse real seeded accounts. If seeded match between test.student1 and TEST_ローカルラボ is removed, test_profile_views and test_startup_can_post_message will skip/fail. Phase 9 (internships) and mentor view of member matching status are intentionally NOT built yet — do not test them.",
+  "rca of the issue": "No bugs found. Phase 7 + Phase 8 + ratings implementation is secure against the primary PII-leak threat model and all documented status/role/consent gates behave per spec."
+}
