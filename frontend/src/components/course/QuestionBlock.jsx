@@ -38,7 +38,7 @@ export const QuestionBlock = ({ courseId, question, index, initialText, feedback
     if (!valid) return toast.error("「あなたの考え」を入力してください");
     setBusy("save");
     try {
-      await api.post(`/student/courses/${courseId}/entries`, { question_id: question.id, text });
+      await api.post(`/member/courses/${courseId}/entries`, { question_id: question.id, text });
       toast.success("保存しました");
     } catch (e) {
       toast.error(formatErr(e));
@@ -52,7 +52,7 @@ export const QuestionBlock = ({ courseId, question, index, initialText, feedback
     setBusy("ai");
     setLive("");
     try {
-      const fb = await streamPost(`/student/courses/${courseId}/ai-feedback`, { question_id: question.id, text }, (d) => setLive((s) => s + d));
+      const fb = await streamPost(`/member/courses/${courseId}/ai-feedback`, { question_id: question.id, text }, (d) => setLive((s) => s + d));
       onFeedback(fb);
       setLive("");
     } catch (e) {

@@ -29,7 +29,7 @@ export default function ForumPage() {
     <div className="pt-10">
       <p className="text-xs font-bold tracking-widest text-amber-600">FORUM</p>
       <h1 className="mt-1 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl" data-testid="forum-title">コメントフォーラム</h1>
-      <p className="mt-2 text-sm text-slate-500">学んだこと、i-challenge、ビジネスアイデアを共有し、学生と教員で語り合いましょう。</p>
+      <p className="mt-2 text-sm text-slate-500">学んだこと、i-challenge、ビジネスアイデアを共有し、メンバーとメンターで語り合いましょう。</p>
       <div className="mt-8 grid gap-8 lg:grid-cols-[340px_1fr]">
         <div className="lg:sticky lg:top-24 lg:self-start"><ForumComposer courses={courses} onPosted={() => load()} /></div>
         <div className="min-w-0">

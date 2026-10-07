@@ -24,7 +24,7 @@ export const ConsultCard = ({ onClick }) => (
     <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700"><MessageCircleQuestion className="h-5 w-5" /></span>
     <span className="min-w-0 flex-1">
       <span className="block font-extrabold text-slate-900">相談する</span>
-      <span className="mt-1 block text-sm text-slate-600">進め方に迷ったら、オンライン／対面で教員に相談できます。</span>
+      <span className="mt-1 block text-sm text-slate-600">進め方に迷ったら、オンライン／対面でメンターに相談できます。</span>
     </span>
   </button>
 );

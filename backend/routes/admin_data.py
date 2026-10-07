@@ -12,11 +12,11 @@ from core import db, require_roles, purge_users
 router = APIRouter(prefix="/admin", tags=["admin-data"])
 admin_only = require_roles("admin")
 EXPORTS = {
-    "users": "ユーザー", "student_profiles": "学生プロフィール", "consent_records": "同意記録",
+    "users": "ユーザー", "student_profiles": "メンバープロフィール", "consent_records": "同意記録",
     "learner_entries": "あなたの考え", "ai_feedbacks": "AIフィードバック", "reflections": "振り返り",
     "course_ratings": "おすすめ度", "forum_posts": "フォーラム投稿", "forum_comments": "フォーラム返信",
-    "consultations": "相談", "self_assessments": "自己アセスメント", "teacher_assessments": "教員評価",
-    "deliverables": "成果物",
+    "consultations": "相談", "self_assessments": "自己アセスメント", "teacher_assessments": "メンター評価",
+    "deliverables": "成果物", "resources": "リソース",
 }
 
 
@@ -39,7 +39,7 @@ async def _flatten_assessments(rows: list, is_self: bool) -> list:
         uid = r.get("user_id") if is_self else r.get("student_id")
         seq[uid] = seq.get(uid, 0) + 1
         answers = {a["competency_id"]: a for a in r.get("answers", [])}
-        row = {"学生名": names.get(uid, ""), "実施回": seq[uid]} if is_self else {"学生名": names.get(uid, "")}
+        row = {"メンバー名": names.get(uid, ""), "実施回": seq[uid]} if is_self else {"メンバー名": names.get(uid, "")}
         row.update({k: v for k, v in r.items() if k != "answers"})
         for c in comps:
             a = answers.get(c["id"])

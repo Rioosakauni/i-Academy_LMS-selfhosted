@@ -51,7 +51,7 @@ export const CourseEditor = ({ course, personas, competencies, onSaved }) => {
     <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" data-testid="course-editor">
       <div className="grid gap-4 md:grid-cols-2">
         <F label="講座名"><Input value={f.title} onChange={(e) => set("title", e.target.value)} data-testid="course-title-input" /></F>
-        <F label="元の講座名（教員向け）"><Input value={f.academic_title || ""} onChange={(e) => set("academic_title", e.target.value)} data-testid="course-academic-title-input" /></F>
+        <F label="元の講座名（メンター向け）"><Input value={f.academic_title || ""} onChange={(e) => set("academic_title", e.target.value)} data-testid="course-academic-title-input" /></F>
         <F label="対応する現在地">
           <select value={f.persona_id} onChange={(e) => set("persona_id", e.target.value)} className={`${selectCls} w-full`} data-testid="course-persona-select">
             {personas.map((p) => <option key={p.id} value={p.id}>{p.id} {p.text}</option>)}

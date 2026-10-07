@@ -5,9 +5,9 @@ from pydantic import BaseModel, Field, field_validator
 
 from core import db, now, require_roles
 
-router = APIRouter(prefix="/student", tags=["student"])
+router = APIRouter(prefix="/member", tags=["member"])
 CONCERNS = {"career": "進路", "job": "就職", "research": "研究", "other": "その他"}
-student_only = require_roles("student")
+member_only = require_roles("member")
 
 
 class ProfileIn(BaseModel):
@@ -32,12 +32,12 @@ class ProfileIn(BaseModel):
 
 
 @router.get("/profile")
-async def get_profile(user: dict = Depends(student_only)):
+async def get_profile(user: dict = Depends(member_only)):
     return await db.student_profiles.find_one({"user_id": user["id"]}, {"_id": 0})
 
 
 @router.put("/profile")
-async def save_profile(body: ProfileIn, user: dict = Depends(student_only)):
+async def save_profile(body: ProfileIn, user: dict = Depends(member_only)):
     if not body.name or not body.affiliation:
         raise HTTPException(422, "名前と所属は必須です")
     if not await db.personas.find_one({"id": body.persona_id, "active": True}):

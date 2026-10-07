@@ -12,7 +12,7 @@ export default function AssessmentPage() {
   const [taking, setTaking] = useState(false);
 
   useEffect(() => {
-    Promise.all([api.get("/masters/competencies"), api.get("/masters/rubric-levels"), api.get("/student/self-assessments")])
+    Promise.all([api.get("/masters/competencies"), api.get("/masters/rubric-levels"), api.get("/member/self-assessments")])
       .then(([c, l, h]) => { setM({ competencies: c.data, levels: l.data }); setHistory(h.data); })
       .catch((e) => toast.error(formatErr(e)));
   }, []);

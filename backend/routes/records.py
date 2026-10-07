@@ -5,8 +5,8 @@ from pydantic import BaseModel, Field, field_validator
 
 from core import db, now, new_id, require_roles
 
-router = APIRouter(prefix="/student", tags=["student-records"])
-student_only = require_roles("student")
+router = APIRouter(prefix="/member", tags=["member-records"])
+member_only = require_roles("member")
 DELIVERABLE_KINDS = {"portfolio": "portfolio作成", "pitch_slide": "i-challenge pitch slide作成",
                      "project_progress": "i-challenge プロジェクト進捗"}
 CONSULT_MODES = {"online": "オンライン面談", "offline": "対面面談"}
@@ -44,7 +44,7 @@ class DeliverableIn(BaseModel):
 
 
 @router.post("/consultations")
-async def create_consultation(body: ConsultIn, user: dict = Depends(student_only)):
+async def create_consultation(body: ConsultIn, user: dict = Depends(member_only)):
     if body.course_id and not await db.courses.find_one({"id": body.course_id}):
         raise HTTPException(422, "講座が見つかりません")
     ts = now()
@@ -56,12 +56,12 @@ async def create_consultation(body: ConsultIn, user: dict = Depends(student_only
 
 
 @router.get("/consultations")
-async def my_consultations(user: dict = Depends(student_only)):
+async def my_consultations(user: dict = Depends(member_only)):
     return await db.consultations.find({"user_id": user["id"]}, {"_id": 0}).sort("created_at", -1).to_list(500)
 
 
 @router.post("/self-assessments")
-async def create_assessment(body: AssessmentIn, user: dict = Depends(student_only)):
+async def create_assessment(body: AssessmentIn, user: dict = Depends(member_only)):
     comps = await db.competencies.find({"active": True}, {"_id": 0}).sort("order", 1).to_list(50)
     levels = {lv["id"]: lv for lv in await db.rubric_levels.find({}, {"_id": 0}).to_list(20)}
     missing = [c["name"] for c in comps if c["id"] not in body.answers]
@@ -79,12 +79,12 @@ async def create_assessment(body: AssessmentIn, user: dict = Depends(student_onl
 
 
 @router.get("/self-assessments")
-async def my_assessments(user: dict = Depends(student_only)):
+async def my_assessments(user: dict = Depends(member_only)):
     return await db.self_assessments.find({"user_id": user["id"]}, {"_id": 0}).sort("created_at", 1).to_list(1000)
 
 
 @router.post("/deliverables")
-async def save_deliverable(body: DeliverableIn, user: dict = Depends(student_only)):
+async def save_deliverable(body: DeliverableIn, user: dict = Depends(member_only)):
     if not body.url and not body.text.strip():
         raise HTTPException(422, "URLまたはテキストを入力してください")
     ts = now()
@@ -95,7 +95,7 @@ async def save_deliverable(body: DeliverableIn, user: dict = Depends(student_onl
 
 
 @router.get("/deliverables")
-async def my_deliverables(user: dict = Depends(student_only)):
+async def my_deliverables(user: dict = Depends(member_only)):
     history = await db.deliverables.find({"user_id": user["id"]}, {"_id": 0}).sort("created_at", -1).to_list(1000)
     return [{"kind": k, "label": label, "latest": next((h for h in history if h["kind"] == k), None),
              "versions": sum(1 for h in history if h["kind"] == k)} for k, label in DELIVERABLE_KINDS.items()]

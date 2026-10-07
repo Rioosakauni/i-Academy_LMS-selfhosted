@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field, field_validator
 from core import db, now, new_id, require_roles
 
 router = APIRouter(prefix="/forum", tags=["forum"])
-member = require_roles("student", "teacher", "admin")
+member = require_roles("member", "mentor", "admin")
 KINDS = {"learning": "学習コメント", "ichallenge": "i-challengeの内容共有", "idea": "ビジネスアイデア共有"}
 
 
@@ -37,12 +37,12 @@ class CommentIn(BaseModel):
 
 
 async def _author(user: dict) -> dict:
-    is_staff = bool({"teacher", "admin"} & set(user["roles"]))
-    name = user.get("name") or "教員"
+    is_staff = bool({"mentor", "admin"} & set(user["roles"]))
+    name = user.get("name") or "メンター"
     if not is_staff:
         profile = await db.student_profiles.find_one({"user_id": user["id"]}, {"_id": 0, "name": 1})
-        name = profile["name"] if profile else "学生"
-    return {"author_id": user["id"], "author_name": name, "author_role": "teacher" if is_staff else "student"}
+        name = profile["name"] if profile else "メンバー"
+    return {"author_id": user["id"], "author_name": name, "author_role": "mentor" if is_staff else "member"}
 
 
 @router.get("/posts")

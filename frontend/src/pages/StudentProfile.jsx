@@ -62,7 +62,7 @@ export default function StudentProfile() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    Promise.all(["/masters/phases", "/masters/personas", "/courses", "/masters/consent", "/student/profile"].map((u) => api.get(u)))
+    Promise.all(["/masters/phases", "/masters/personas", "/courses", "/masters/consent", "/member/profile"].map((u) => api.get(u)))
       .then(([ph, pe, co, cs, pr]) => {
         setMasters({ phases: ph.data, personas: pe.data, courses: co.data, consent: cs.data });
         if (pr.data) {
@@ -86,7 +86,7 @@ export default function StudentProfile() {
     if (Object.keys(e).length) return toast.error("入力内容を確認してください");
     setBusy(true);
     try {
-      const { data } = await api.put("/student/profile", {
+      const { data } = await api.put("/member/profile", {
         name: form.name, affiliation: form.affiliation, persona_id: form.persona_id,
         concerns: form.concerns, concern_other: form.concern_other, consent_agreed: agreed,
       });
@@ -94,7 +94,7 @@ export default function StudentProfile() {
       setAgreed(false);
       await refresh();
       toast.success(first ? "プロフィールを登録しました" : "プロフィールを更新しました");
-      if (first) navigate("/student/courses");
+      if (first) navigate("/member/courses");
     } catch (err) {
       toast.error(formatErr(err));
     } finally {

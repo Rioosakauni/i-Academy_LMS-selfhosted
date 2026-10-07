@@ -9,10 +9,10 @@ load_dotenv(Path(__file__).parent.parent / ".env")
 from core import db, now, new_id, hash_password  # noqa: E402
 
 ACCOUNTS = [
-    ("test.student1@example.com", "テスト学生1", ["student"], None),
-    ("test.student2@example.com", "テスト学生2", ["student"], None),
-    ("test.teacher@example.com", "テスト教員", [], ["teacher"]),
-    ("test.admin@example.com", "テスト管理者", [], ["teacher", "admin"]),
+    ("test.student1@example.com", "テストメンバー1", ["member"], None),
+    ("test.student2@example.com", "テストメンバー2", ["member"], None),
+    ("test.teacher@example.com", "テストメンター", [], ["mentor"]),
+    ("test.admin@example.com", "テスト管理者", [], ["mentor", "admin"]),
 ]
 
 

@@ -14,6 +14,6 @@ export const RequireAuth = ({ roles, needProfile, children }) => {
   if (me === null) return <FullLoader />;
   if (!me) return <Navigate to="/" replace />;
   if (roles && !roles.some((r) => me.roles.includes(r))) return <Navigate to={homeFor(me)} replace />;
-  if (needProfile && !me.profile_complete) return <Navigate to="/student/profile" replace />;
+  if (needProfile && !me.profile_complete) return <Navigate to="/member/profile" replace />;
   return children;
 };

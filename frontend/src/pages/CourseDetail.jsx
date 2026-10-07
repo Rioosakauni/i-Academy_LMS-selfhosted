@@ -29,7 +29,7 @@ export default function CourseDetail() {
   const [consulting, setConsulting] = useState(false);
   const [justReflected, setJustReflected] = useState(false);
 
-  const load = useCallback(() => api.get(`/student/courses/${courseId}`).then((r) => setData(r.data)).catch((e) => toast.error(formatErr(e))), [courseId]);
+  const load = useCallback(() => api.get(`/member/courses/${courseId}`).then((r) => setData(r.data)).catch((e) => toast.error(formatErr(e))), [courseId]);
   useEffect(() => { load(); }, [load]);
 
   if (!data) return <FullLoader />;
@@ -44,7 +44,7 @@ export default function CourseDetail() {
   return (
     <div className="mx-auto max-w-3xl pt-8">
       <div className="flex items-center justify-between gap-3">
-        <Link to="/student/courses" className="inline-flex items-center gap-1 text-sm font-bold text-slate-500 hover:text-slate-900" data-testid="back-to-courses"><ArrowLeft className="h-4 w-4" /> 講座一覧へ</Link>
+        <Link to="/member/courses" className="inline-flex items-center gap-1 text-sm font-bold text-slate-500 hover:text-slate-900" data-testid="back-to-courses"><ArrowLeft className="h-4 w-4" /> 講座一覧へ</Link>
         {me?.roles?.includes("admin") && (
           <Link to={`/admin/courses?course=${course.id}`} className="inline-flex items-center gap-1 rounded-full bg-slate-900 px-3 py-1.5 text-xs font-bold text-white" data-testid="admin-edit-course-link"><Pencil className="h-3.5 w-3.5" /> この講座を編集</Link>
         )}

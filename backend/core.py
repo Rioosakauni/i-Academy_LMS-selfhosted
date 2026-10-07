@@ -12,6 +12,10 @@ db = client[os.environ["DB_NAME"]]
 
 SESSION_DAYS = 7
 NO_ID = {"_id": 0}
+# Roles: member (メンバー), mentor (メンター), startup (スタートアップ), admin (管理者)
+ROLES = ("member", "mentor", "startup", "admin")
+SELF_ROLES = ("member", "startup")
+STAFF_ROLES = ("mentor", "admin")
 # Collections holding per-user data (used for test-data purge / backups)
 USER_DATA_COLLECTIONS = [
     "student_profiles", "student_profile_history", "consent_records", "user_sessions",
@@ -55,6 +59,10 @@ async def staff_roles(email: str) -> list:
     return doc["roles"] if doc else []
 
 
+async def merged_roles(user: dict) -> list:
+    return [r for r in SELF_ROLES if r in user.get("roles", [])] + await staff_roles(user["email"])
+
+
 def _token_from(request: Request):
     token = request.cookies.get("session_token")
     if not token:
@@ -79,8 +87,8 @@ async def get_current_user(request: Request) -> dict:
     user = await db.users.find_one({"id": session["user_id"]}, {"_id": 0, "password_hash": 0})
     if not user:
         raise HTTPException(401, "ユーザーが見つかりません")
-    # Teacher/admin roles always come from the allowlist (server-side source of truth)
-    roles = (["student"] if "student" in user.get("roles", []) else []) + await staff_roles(user["email"])
+    # Mentor/admin roles always come from the allowlist (server-side source of truth)
+    roles = await merged_roles(user)
     if roles != user.get("roles"):
         await db.users.update_one({"id": user["id"]}, {"$set": {"roles": roles, "updated_at": now()}})
         user["roles"] = roles

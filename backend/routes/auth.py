@@ -4,7 +4,7 @@ import httpx
 from fastapi import APIRouter, Request, Response, HTTPException, Depends
 from pydantic import BaseModel, Field
 
-from core import (db, now, new_id, NO_ID, verify_password, create_session, staff_roles,
+from core import (db, now, new_id, NO_ID, verify_password, create_session, staff_roles, merged_roles,
                   get_current_user, _token_from)
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -28,7 +28,7 @@ async def build_me(user: dict) -> dict:
         "id": user["id"], "email": user["email"], "name": user.get("name", ""),
         "picture": user.get("picture", ""), "roles": user["roles"],
         "profile_complete": bool(profile and profile.get("consent_at")),
-        "student_name": profile["name"] if profile else None,
+        "member_name": profile["name"] if profile else None,
     }
 
 
@@ -52,7 +52,7 @@ async def login(body: LoginIn, request: Request, response: Response):
     await create_session(user["id"], response)
     response.headers["Cache-Control"] = "no-store"
     request_user = {k: v for k, v in user.items() if k not in ("_id", "password_hash")}
-    request_user["roles"] = (["student"] if "student" in user.get("roles", []) else []) + await staff_roles(email)
+    request_user["roles"] = await merged_roles(request_user)
     return await build_me(request_user)
 
 
@@ -67,7 +67,7 @@ async def google_session(body: GoogleSessionIn, response: Response):
     roles_staff = await staff_roles(email)
     existing = await db.users.find_one({"email": email}, {"_id": 0, "password_hash": 0})
     if existing:
-        roles = (["student"] if "student" in existing.get("roles", []) else []) + roles_staff
+        roles = await merged_roles(existing)
         await db.users.update_one({"id": existing["id"]}, {"$set": {
             "name": data.get("name", ""), "picture": data.get("picture", ""), "roles": roles, "updated_at": now()}})
         user = {**existing, "name": data.get("name", ""), "picture": data.get("picture", ""), "roles": roles}
@@ -96,9 +96,9 @@ async def logout(request: Request, response: Response):
     return {"ok": True}
 
 
-@router.post("/start-student")
-async def start_student(user: dict = Depends(get_current_user)):
-    if "student" not in user["roles"]:
-        user["roles"] = ["student"] + user["roles"]
+@router.post("/start-member")
+async def start_member(user: dict = Depends(get_current_user)):
+    if "member" not in user["roles"]:
+        user["roles"] = ["member"] + user["roles"]
         await db.users.update_one({"id": user["id"]}, {"$set": {"roles": user["roles"], "updated_at": now()}})
     return await build_me(user)

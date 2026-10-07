@@ -7,10 +7,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useAuth } from "@/context/AuthContext";
 import { api, fmtDate, formatErr } from "@/lib/api";
 
-const ROLE_LABEL = { teacher: "教員", admin: "管理者" };
+const ROLE_LABEL = { mentor: "メンター", admin: "管理者" };
 
 const StaffForm = ({ onSaved }) => {
-  const [form, setForm] = useState({ email: "", roles: ["teacher"], note: "" });
+  const [form, setForm] = useState({ email: "", roles: ["mentor"], note: "" });
   const [busy, setBusy] = useState(false);
   const toggle = (r) => setForm((f) => ({ ...f, roles: f.roles.includes(r) ? f.roles.filter((x) => x !== r) : [...f.roles, r] }));
   const submit = async (e) => {
@@ -21,7 +21,7 @@ const StaffForm = ({ onSaved }) => {
     try {
       await api.post("/admin/staff", form);
       toast.success("登録しました");
-      setForm({ email: "", roles: ["teacher"], note: "" });
+      setForm({ email: "", roles: ["mentor"], note: "" });
       onSaved();
     } catch (err) {
       toast.error(formatErr(err));
@@ -31,7 +31,7 @@ const StaffForm = ({ onSaved }) => {
   };
   return (
     <form onSubmit={submit} noValidate className="mt-6 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:flex-row md:items-center" data-testid="staff-form">
-      <Input placeholder="teacher@osaka-u.ac.jp" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="md:max-w-xs" data-testid="staff-email-input" />
+      <Input placeholder="mentor@osaka-u.ac.jp" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="md:max-w-xs" data-testid="staff-email-input" />
       <div className="flex gap-4">
         {Object.entries(ROLE_LABEL).map(([r, label]) => (
           <label key={r} className="flex items-center gap-2 text-sm font-semibold">
@@ -68,8 +68,8 @@ export default function AdminStaff() {
   return (
     <div className="pt-10">
       <p className="text-xs font-bold tracking-widest text-amber-600">ADMIN</p>
-      <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-slate-900">教員・管理者の登録</h1>
-      <p className="mt-2 text-sm text-slate-500">ここに登録したメールアドレスでログインすると、教員・管理者の権限が付与されます。</p>
+      <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-slate-900">メンター・管理者の登録</h1>
+      <p className="mt-2 text-sm text-slate-500">ここに登録したメールアドレスでログインすると、メンター・管理者の権限が付与されます。</p>
       <StaffForm onSaved={load} />
       <div className="mt-6 overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
         <Table data-testid="staff-table">

@@ -33,7 +33,7 @@ export const AssessmentForm = ({ competencies, levels, onSaved, onCancel }) => {
     if (done < competencies.length) return toast.error(`未回答の項目があります（${done}/${competencies.length}）`);
     setBusy(true);
     try {
-      const { data } = await api.post("/student/self-assessments", { answers });
+      const { data } = await api.post("/member/self-assessments", { answers });
       toast.success("アセスメントを記録しました");
       onSaved(data);
     } catch (e) {

@@ -18,8 +18,8 @@ export const ConsultDialog = ({ open, onOpenChange, course }) => {
     setError("");
     setBusy(true);
     try {
-      await api.post("/student/consultations", { ...form, course_id: course.id });
-      toast.success("相談を送信しました。教員から連絡があります。");
+      await api.post("/member/consultations", { ...form, course_id: course.id });
+      toast.success("相談を送信しました。メンターから連絡があります。");
       setForm({ mode: "", content: "" });
       onOpenChange(false);
     } catch (e) {
@@ -34,7 +34,7 @@ export const ConsultDialog = ({ open, onOpenChange, course }) => {
       <DialogContent className="max-w-lg rounded-2xl" data-testid="consult-dialog">
         <DialogHeader>
           <DialogTitle className="text-xl font-extrabold">相談する</DialogTitle>
-          <DialogDescription>講座「{course.title}」について、教員に相談できます。</DialogDescription>
+          <DialogDescription>講座「{course.title}」について、メンターに相談できます。</DialogDescription>
         </DialogHeader>
         <div className="grid grid-cols-2 gap-2">
           {MODES.map(([m, label, Icon]) => (

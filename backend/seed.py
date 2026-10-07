@@ -35,6 +35,8 @@ async def create_indexes():
     await db.forum_comments.create_index("post_id")
     for col in ("consultations", "self_assessments", "deliverables"):
         await db[col].create_index([("user_id", 1), ("created_at", -1)])
+    await db.resources.create_index("id", unique=True)
+    await db.resources.create_index([("status", 1), ("deadline", 1)])
 
 
 async def _friendly_titles():
@@ -59,8 +61,41 @@ async def _workshop_option():
         await db.courses.update_one({"id": f"course-{i + 1:02d}"}, {"$set": {"has_workshop": i < 8, "updated_at": now()}})
 
 
+ROLE_MAP = {"student": "member", "teacher": "mentor"}
+TERMS = [("学生", "メンバー"), ("教員", "メンター")]
+
+
+def _replace_terms(field: str):
+    expr = f"${field}"
+    for old, new in TERMS:
+        expr = {"$replaceAll": {"input": expr, "find": old, "replacement": new}}
+    return expr
+
+
+async def _rename_roles():
+    for col in ("users", "staff_allowlist"):
+        async for d in db[col].find({"roles": {"$in": list(ROLE_MAP)}}, {"_id": 1, "roles": 1}):
+            roles = list(dict.fromkeys(ROLE_MAP.get(r, r) for r in d["roles"]))
+            await db[col].update_one({"_id": d["_id"]}, {"$set": {"roles": roles, "updated_at": now()}})
+    for col in ("forum_posts", "forum_comments"):
+        for old, new in ROLE_MAP.items():
+            await db[col].update_many({"author_role": old}, {"$set": {"author_role": new}})
+    await db.consent_documents.update_many({}, [{"$set": {"text": _replace_terms("text")}}])
+    await db.ai_prompts.update_many({}, [{"$set": {"system_prompt": _replace_terms("system_prompt")}}])
+    await db.users.update_many({"is_test": True}, [{"$set": {"name": _replace_terms("name")}}])
+
+
+async def _events_to_resources():
+    async for e in db.events_links.find({}, {"_id": 0}):
+        await db.resources.update_one({"id": e["id"]}, {"$setOnInsert": {
+            "id": e["id"], "kind": e["kind"], "title": e["title"], "url": e["url"], "organizer": "",
+            "summary": e.get("description", ""), "target": "", "deadline": None, "status": "published",
+            "created_by": e.get("created_by"), "created_at": e["created_at"], "updated_at": now()}}, upsert=True)
+
+
 MIGRATIONS = [("2026-10-05-friendly-titles", _friendly_titles), ("2026-10-05-friendly-titles-v2", _friendly_titles),
-              ("2026-10-05-rubric-v2", _rubric_v2), ("2026-10-05-workshop-option", _workshop_option)]
+              ("2026-10-05-rubric-v2", _rubric_v2), ("2026-10-05-workshop-option", _workshop_option),
+              ("2026-10-05-role-rename-member-mentor", _rename_roles), ("2026-10-05-events-to-resources", _events_to_resources)]
 
 
 async def apply_migrations():
@@ -105,5 +140,5 @@ async def seed_masters():
     await _insert_missing("ai_prompts", "id", [{"id": "default", "system_prompt": DEFAULT_AI_PROMPT}])
     admins = [e.strip().lower() for e in os.environ.get("ADMIN_EMAILS", "").split(",") if e.strip()]
     await _insert_missing("staff_allowlist", "email", [
-        {"email": e, "roles": ["teacher", "admin"], "note": "初期管理者", "is_test": False} for e in admins
+        {"email": e, "roles": ["mentor", "admin"], "note": "初期管理者", "is_test": False} for e in admins
     ])

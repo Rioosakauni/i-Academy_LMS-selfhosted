@@ -3,12 +3,12 @@ import { Link } from "react-router-dom";
 import { ArrowRight, LineChart, MapPin } from "lucide-react";
 import { toast } from "sonner";
 import { FullLoader } from "@/components/RequireAuth";
-import { CourseCard, EventsSection, RecommendBadge } from "@/components/course/CourseCards";
+import { CourseCard, RecommendBadge, ResourcesPreview } from "@/components/course/CourseCards";
 import { JourneyItem, JourneyPath } from "@/components/Journey";
 import { api, formatErr } from "@/lib/api";
 
 const Featured = ({ course }) => (
-  <Link to={`/student/courses/${course.id}`} data-testid="featured-course"
+  <Link to={`/member/courses/${course.id}`} data-testid="featured-course"
     className="group relative mt-4 block overflow-hidden rounded-3xl bg-slate-900 p-6 text-white shadow-lg sm:p-8">
     <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-amber-500/20 blur-2xl" />
     <RecommendBadge />
@@ -25,8 +25,8 @@ export default function StudentCourses() {
   const [events, setEvents] = useState([]);
 
   useEffect(() => {
-    api.get("/student/courses").then((r) => setData(r.data)).catch((e) => toast.error(formatErr(e)));
-    api.get("/events").then((r) => setEvents(r.data)).catch(() => {});
+    api.get("/member/courses").then((r) => setData(r.data)).catch((e) => toast.error(formatErr(e)));
+    api.get("/resources", { params: { sort: "deadline" } }).then((r) => setEvents(r.data.filter((x) => !x.is_closed).slice(0, 6))).catch(() => {});
   }, []);
 
   if (!data) return <FullLoader />;
@@ -38,14 +38,14 @@ export default function StudentCourses() {
       {data.persona && (
         <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-slate-600" data-testid="current-persona">
           <MapPin className="h-4 w-4 text-amber-600" /> あなたの現在地：<b className="text-slate-900">{data.persona.text}</b>
-          <Link to="/student/profile" className="text-xs font-bold text-amber-700 underline-offset-2 hover:underline" data-testid="change-persona-link">変更する</Link>
+          <Link to="/member/profile" className="text-xs font-bold text-amber-700 underline-offset-2 hover:underline" data-testid="change-persona-link">変更する</Link>
         </p>
       )}
-      <Link to="/student/assessment" data-testid="assessment-cta"
+      <Link to="/member/assessment" data-testid="assessment-cta"
         className="mt-5 inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-5 py-2.5 text-sm font-bold text-slate-800 shadow-sm transition-transform hover:scale-[1.02]">
         <LineChart className="h-4 w-4 text-amber-600" /> 経年学習アセスメント
       </Link>
-      <EventsSection events={events} />
+      <ResourcesPreview items={events} />
       {featured && <section className="mt-10"><h2 className="text-base font-extrabold text-slate-900 md:text-lg">いまのあなたに</h2><Featured course={featured} /></section>}
       <section className="mt-12">
         <h2 className="text-base font-extrabold text-slate-900 md:text-lg">すべての講座</h2>

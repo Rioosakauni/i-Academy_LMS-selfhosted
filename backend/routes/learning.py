@@ -11,8 +11,8 @@ from pydantic import BaseModel, Field, field_validator
 from core import db, now, new_id, require_roles
 from ai import system_prompt_for, build_user_message, stream_feedback
 
-router = APIRouter(prefix="/student", tags=["learning"])
-student_only = require_roles("student")
+router = APIRouter(prefix="/member", tags=["learning"])
+member_only = require_roles("member")
 LEVELS = {30: "30%くらい", 50: "50%くらい", 80: "80%くらい", 100: "ほぼ完璧"}
 AI_DAILY_LIMIT = 30
 COURSE_FIELDS = {"_id": 0, "ai_prompt": 0}
@@ -72,7 +72,7 @@ async def _save_entry(user_id: str, cid: str, body: EntryIn, source: str) -> dic
 
 
 @router.get("/courses")
-async def list_courses(user: dict = Depends(student_only)):
+async def list_courses(user: dict = Depends(member_only)):
     profile = await db.student_profiles.find_one({"user_id": user["id"]}, {"_id": 0})
     persona_id = profile["persona_id"] if profile else None
     personas = {p["id"]: p for p in await db.personas.find({}, {"_id": 0}).to_list(200)}
@@ -86,7 +86,7 @@ async def list_courses(user: dict = Depends(student_only)):
 
 
 @router.get("/courses/{cid}")
-async def course_detail(cid: str, user: dict = Depends(student_only)):
+async def course_detail(cid: str, user: dict = Depends(member_only)):
     course = await _course(cid)
     q = {"user_id": user["id"], "course_id": cid}
     persona = await db.personas.find_one({"id": course["persona_id"]}, {"_id": 0})
@@ -108,13 +108,13 @@ async def course_detail(cid: str, user: dict = Depends(student_only)):
 
 
 @router.post("/courses/{cid}/entries")
-async def save_entry(cid: str, body: EntryIn, user: dict = Depends(student_only)):
+async def save_entry(cid: str, body: EntryIn, user: dict = Depends(member_only)):
     _question(await _course(cid), body.question_id)
     return await _save_entry(user["id"], cid, body, "manual")
 
 
 @router.post("/courses/{cid}/ai-feedback")
-async def ai_feedback(cid: str, body: EntryIn, user: dict = Depends(student_only)):
+async def ai_feedback(cid: str, body: EntryIn, user: dict = Depends(member_only)):
     course = await _course(cid)
     question = _question(course, body.question_id)
     used = await db.ai_feedbacks.count_documents({"user_id": user["id"], "created_at": {"$gte": now() - timedelta(days=1)}})
@@ -146,7 +146,7 @@ async def ai_feedback(cid: str, body: EntryIn, user: dict = Depends(student_only
 
 
 @router.post("/courses/{cid}/reflections")
-async def create_reflection(cid: str, body: ReflectionIn, user: dict = Depends(student_only)):
+async def create_reflection(cid: str, body: ReflectionIn, user: dict = Depends(member_only)):
     await _course(cid)
     ts = now()
     doc = {"id": new_id("refl"), "user_id": user["id"], "course_id": cid, "summary": body.summary,

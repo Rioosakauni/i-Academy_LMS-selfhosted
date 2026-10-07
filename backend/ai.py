@@ -16,10 +16,10 @@ async def system_prompt_for(course: dict) -> str:
 def build_user_message(course: dict, persona: dict | None, question: dict, text: str) -> str:
     return (
         f"講座：{course['title']}\n"
-        f"対象となる学生の状態：{persona['text'] if persona else ''}\n"
+        f"対象となるメンバーの状態：{persona['text'] if persona else ''}\n"
         f"キーワード：{' '.join('#' + k for k in course.get('keywords', []))}\n"
         f"問い：{question['text']}\n\n"
-        f"学生の考え：\n{text}"
+        f"メンバーの考え：\n{text}"
     )
 
 

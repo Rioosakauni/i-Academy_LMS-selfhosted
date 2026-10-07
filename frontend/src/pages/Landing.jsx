@@ -12,7 +12,7 @@ export default function Landing() {
 
   return (
     <div className="relative h-screen w-full overflow-hidden bg-slate-950">
-      <img src="/images/hero.jpeg" alt="森を歩く学生" className="absolute inset-0 h-full w-full object-cover" />
+      <img src="/images/hero.jpeg" alt="森を歩くメンバー" className="absolute inset-0 h-full w-full object-cover" />
       <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/25 to-black/70" />
       <div className="relative z-10 flex h-full flex-col items-center justify-center px-6 text-center text-white">
         <h1 className="animate-fade-up font-heading text-4xl font-extrabold tracking-tight drop-shadow-lg sm:text-6xl lg:text-7xl" data-testid="landing-title">
@@ -33,13 +33,13 @@ export default function Landing() {
             </button>
           ) : (
             <>
-              <button onClick={() => setIntent("student")} data-testid="landing-student-button"
+              <button onClick={() => setIntent("member")} data-testid="landing-member-button"
                 className="flex items-center justify-center gap-2 rounded-full bg-white px-8 py-3.5 text-base font-bold text-slate-900 transition-transform hover:scale-105">
-                <GraduationCap className="h-5 w-5" /> 学生として始める
+                <GraduationCap className="h-5 w-5" /> メンバーとして始める
               </button>
-              <button onClick={() => setIntent("teacher")} data-testid="landing-teacher-button"
+              <button onClick={() => setIntent("mentor")} data-testid="landing-mentor-button"
                 className="flex items-center justify-center gap-2 rounded-full border border-white/70 px-8 py-3.5 text-base font-bold text-white backdrop-blur-sm transition-colors hover:bg-white/10">
-                <Users className="h-5 w-5" /> 教員として始める
+                <Users className="h-5 w-5" /> メンターとして始める
               </button>
             </>
           )}

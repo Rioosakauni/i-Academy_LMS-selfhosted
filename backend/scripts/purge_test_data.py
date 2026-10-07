@@ -1,6 +1,6 @@
 """Delete test users (is_test=true) and all their data. Masters/seed data are kept.
 Usage: cd backend && python -m scripts.purge_test_data [--name 最終確認 --name ddd] [--yes]
---name additionally targets students whose profile name exactly matches (e.g. dummy inputs)."""
+--name additionally targets members whose profile name exactly matches (e.g. dummy inputs)."""
 import argparse
 import asyncio
 from pathlib import Path

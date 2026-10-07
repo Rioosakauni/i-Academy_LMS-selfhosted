@@ -6,12 +6,12 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 
 from core import db, require_roles
 
-router = APIRouter(prefix="/teacher", tags=["teacher-insights"])
-teacher_only = require_roles("teacher", "admin")
+router = APIRouter(prefix="/mentor", tags=["mentor-insights"])
+mentor_only = require_roles("mentor", "admin")
 JST = timezone(timedelta(hours=9))
 
 
-async def student_names() -> dict:
+async def member_names() -> dict:
     return {p["user_id"]: p["name"] for p in await db.student_profiles.find({}, {"_id": 0, "user_id": 1, "name": 1}).to_list(10000)}
 
 
@@ -40,7 +40,7 @@ async def _reflections(course_id, user_id, date_from, date_to):
         if date_to:
             q["created_at"]["$lt"] = _day(date_to, True)
     rows = await db.reflections.find(q, {"_id": 0}).sort("created_at", -1).to_list(20000)
-    names, titles = await student_names(), await course_titles()
+    names, titles = await member_names(), await course_titles()
     ratings = {r["reflection_id"]: r["rating"] for r in await db.course_ratings.find(
         {"reflection_id": {"$in": [r["id"] for r in rows]}}, {"_id": 0, "reflection_id": 1, "rating": 1}).to_list(20000)}
     for r in rows:
@@ -51,7 +51,7 @@ async def _reflections(course_id, user_id, date_from, date_to):
 
 @router.get("/reflections")
 async def list_reflections(course_id: str | None = None, user_id: str | None = None, date_from: str | None = None,
-                           date_to: str | None = None, _: dict = Depends(teacher_only)):
+                           date_to: str | None = None, _: dict = Depends(mentor_only)):
     return await _reflections(course_id, user_id, date_from, date_to)
 
 
@@ -76,12 +76,12 @@ async def _thoughts(rows: list) -> dict:
 
 @router.get("/reflections.csv")
 async def reflections_csv(course_id: str | None = None, user_id: str | None = None, date_from: str | None = None,
-                          date_to: str | None = None, _: dict = Depends(teacher_only)):
+                          date_to: str | None = None, _: dict = Depends(mentor_only)):
     rows = await _reflections(course_id, user_id, date_from, date_to)
     thoughts = await _thoughts(rows)
     buf = io.StringIO()
     w = csv.writer(buf)
-    w.writerow(["日時", "学生名", "学生ID", "講座", "学習進捗", "おすすめ度", "理解したことのまとめ", "あなたの考え"])
+    w.writerow(["日時", "メンバー名", "メンバーID", "講座", "学習進捗", "おすすめ度", "理解したことのまとめ", "あなたの考え"])
     for r in rows:
         w.writerow([r["created_at"].astimezone(JST).strftime("%Y-%m-%d %H:%M"), r["student_name"], r["user_id"],
                     r["course_title"], r["level_label"], r["rating"] or "", r["summary"], thoughts.get(r["id"], "")])
@@ -90,8 +90,8 @@ async def reflections_csv(course_id: str | None = None, user_id: str | None = No
 
 
 @router.get("/ratings")
-async def ratings(_: dict = Depends(teacher_only)):
-    names = await student_names()
+async def ratings(_: dict = Depends(mentor_only)):
+    names = await member_names()
     rows = await db.course_ratings.find({}, {"_id": 0}).sort("created_at", -1).to_list(20000)
     courses = await db.courses.find({"active": True}, {"_id": 0, "id": 1, "title": 1, "order": 1}).sort("order", 1).to_list(500)
     result = []
@@ -103,11 +103,11 @@ async def ratings(_: dict = Depends(teacher_only)):
     return result
 
 
-@router.get("/students/{uid}")
-async def student_detail(uid: str, _: dict = Depends(teacher_only)):
-    user = await db.users.find_one({"id": uid, "roles": "student"}, {"_id": 0, "password_hash": 0})
+@router.get("/members/{uid}")
+async def member_detail(uid: str, _: dict = Depends(mentor_only)):
+    user = await db.users.find_one({"id": uid, "roles": "member"}, {"_id": 0, "password_hash": 0})
     if not user:
-        raise HTTPException(404, "学生が見つかりません")
+        raise HTTPException(404, "メンバーが見つかりません")
     q = {"user_id": uid}
     profile = await db.student_profiles.find_one(q, {"_id": 0})
     persona = await db.personas.find_one({"id": profile["persona_id"]}, {"_id": 0}) if profile else None

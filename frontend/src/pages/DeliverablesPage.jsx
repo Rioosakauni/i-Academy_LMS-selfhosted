@@ -18,7 +18,7 @@ const DeliverableCard = ({ item, onSaved }) => {
     if (form.url.trim() && !/^https?:\/\//.test(form.url.trim())) return toast.error("URLは http:// または https:// で始めてください");
     setBusy(true);
     try {
-      const { data } = await api.post("/student/deliverables", { kind: item.kind, ...form });
+      const { data } = await api.post("/member/deliverables", { kind: item.kind, ...form });
       toast.success(`「${item.label}」を保存しました`);
       onSaved(item.kind, data);
     } catch (e) {
@@ -52,7 +52,7 @@ const DeliverableCard = ({ item, onSaved }) => {
 
 export default function DeliverablesPage() {
   const [items, setItems] = useState(null);
-  useEffect(() => { api.get("/student/deliverables").then((r) => setItems(r.data)).catch((e) => toast.error(formatErr(e))); }, []);
+  useEffect(() => { api.get("/member/deliverables").then((r) => setItems(r.data)).catch((e) => toast.error(formatErr(e))); }, []);
   if (!items) return <FullLoader />;
   const onSaved = (kind, latest) => setItems(items.map((i) => (i.kind === kind ? { ...i, latest, versions: i.versions + 1 } : i)));
   return (

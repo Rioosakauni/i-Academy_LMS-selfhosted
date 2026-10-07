@@ -20,7 +20,8 @@ import TeacherStudentDetail from "@/pages/TeacherStudentDetail";
 import TeacherReflections from "@/pages/TeacherReflections";
 import TeacherRatings from "@/pages/TeacherRatings";
 import TeacherConsultations from "@/pages/TeacherConsultations";
-import AdminEvents from "@/pages/AdminEvents";
+import ResourceManager from "@/pages/AdminEvents";
+import ResourcesPage from "@/pages/ResourcesPage";
 import AdminCourses from "@/pages/AdminCourses";
 import AdminMasters from "@/pages/AdminMasters";
 import AdminData from "@/pages/AdminData";
@@ -39,27 +40,29 @@ function AppRouter() {
       <Route path="/" element={<Landing />} />
       <Route path="/dashboard" element={<Dashboard />} />
       <Route path="/welcome" element={<RequireAuth><Welcome /></RequireAuth>} />
-      <Route element={<RequireAuth roles={["student"]}><AppShell mode="student" /></RequireAuth>}>
-        <Route path="/student/profile" element={<StudentProfile />} />
+      <Route element={<RequireAuth roles={["member"]}><AppShell mode="member" /></RequireAuth>}>
+        <Route path="/member/profile" element={<StudentProfile />} />
       </Route>
-      <Route element={<RequireAuth roles={["student"]} needProfile><AppShell mode="student" /></RequireAuth>}>
-        <Route path="/student/courses" element={<StudentCourses />} />
-        <Route path="/student/courses/:courseId" element={<CourseDetail />} />
-        <Route path="/student/assessment" element={<AssessmentPage />} />
-        <Route path="/student/deliverables" element={<DeliverablesPage />} />
-        <Route path="/student/forum" element={<ForumPage />} />
+      <Route element={<RequireAuth roles={["member"]} needProfile><AppShell mode="member" /></RequireAuth>}>
+        <Route path="/member/courses" element={<StudentCourses />} />
+        <Route path="/member/courses/:courseId" element={<CourseDetail />} />
+        <Route path="/member/resources" element={<ResourcesPage />} />
+        <Route path="/member/assessment" element={<AssessmentPage />} />
+        <Route path="/member/deliverables" element={<DeliverablesPage />} />
+        <Route path="/member/forum" element={<ForumPage />} />
       </Route>
-      <Route element={<RequireAuth roles={["teacher", "admin"]}><AppShell mode="teacher" /></RequireAuth>}>
-        <Route path="/teacher" element={<TeacherStudents />} />
-        <Route path="/teacher/students/:userId" element={<TeacherStudentDetail />} />
-        <Route path="/teacher/reflections" element={<TeacherReflections />} />
-        <Route path="/teacher/ratings" element={<TeacherRatings />} />
-        <Route path="/teacher/consultations" element={<TeacherConsultations />} />
-        <Route path="/teacher/forum" element={<ForumPage />} />
+      <Route element={<RequireAuth roles={["mentor", "admin"]}><AppShell mode="mentor" /></RequireAuth>}>
+        <Route path="/mentor" element={<TeacherStudents />} />
+        <Route path="/mentor/members/:userId" element={<TeacherStudentDetail />} />
+        <Route path="/mentor/reflections" element={<TeacherReflections />} />
+        <Route path="/mentor/ratings" element={<TeacherRatings />} />
+        <Route path="/mentor/consultations" element={<TeacherConsultations />} />
+        <Route path="/mentor/resources" element={<ResourceManager />} />
+        <Route path="/mentor/forum" element={<ForumPage />} />
       </Route>
       <Route element={<RequireAuth roles={["admin"]}><AppShell mode="admin" /></RequireAuth>}>
         <Route path="/admin" element={<AdminStaff />} />
-        <Route path="/admin/events" element={<AdminEvents />} />
+        <Route path="/admin/resources" element={<ResourceManager />} />
         <Route path="/admin/courses" element={<AdminCourses />} />
         <Route path="/admin/masters" element={<AdminMasters />} />
         <Route path="/admin/data" element={<AdminData />} />

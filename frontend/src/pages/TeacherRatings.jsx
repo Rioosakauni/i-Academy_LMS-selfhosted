@@ -32,7 +32,7 @@ const RatingRow = ({ r }) => {
 
 export default function TeacherRatings() {
   const [rows, setRows] = useState(null);
-  useEffect(() => { api.get("/teacher/ratings").then((r) => setRows(r.data)).catch((e) => toast.error(formatErr(e))); }, []);
+  useEffect(() => { api.get("/mentor/ratings").then((r) => setRows(r.data)).catch((e) => toast.error(formatErr(e))); }, []);
   if (!rows) return <FullLoader />;
   return (
     <div className="pt-10">

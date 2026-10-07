@@ -74,8 +74,8 @@ const Purge = () => {
   return (
     <section className="mt-10 rounded-2xl border border-red-200 bg-red-50/40 p-5" data-testid="purge-section">
       <h2 className="text-base font-extrabold text-red-800 md:text-lg">テストデータの削除</h2>
-      <p className="mt-1 text-xs text-slate-600">名前が完全一致する学生（例：最終確認, ddd）や、テスト用アカウントを関連データごと削除します。マスタや初期管理者は削除されません。</p>
-      <Input className="mt-3 bg-white" placeholder="削除する学生名（カンマ区切り）例：最終確認, ddd" value={names} onChange={(e) => { setNames(e.target.value); setTargets(null); }} data-testid="purge-names-input" />
+      <p className="mt-1 text-xs text-slate-600">名前が完全一致するメンバー（例：最終確認, ddd）や、テスト用アカウントを関連データごと削除します。マスタや初期管理者は削除されません。</p>
+      <Input className="mt-3 bg-white" placeholder="削除するメンバー名（カンマ区切り）例：最終確認, ddd" value={names} onChange={(e) => { setNames(e.target.value); setTargets(null); }} data-testid="purge-names-input" />
       <label className="mt-3 flex items-center gap-2 text-sm font-bold"><Checkbox checked={incl} onCheckedChange={(v) => { setIncl(!!v); setTargets(null); }} data-testid="purge-include-test" /> テスト用アカウント（test.〜@example.com）も含める</label>
       <button onClick={preview} className="mt-3 rounded-full border border-slate-300 bg-white px-5 py-2 text-sm font-bold" data-testid="purge-preview-button">対象を確認</button>
       {targets && (
@@ -94,7 +94,7 @@ const Purge = () => {
 export default function AdminData() {
   return (
     <div className="pt-10">
-      <PageTitle eyebrow="ADMIN" title="AI・データ管理" desc="AIプロンプトの編集、学生データのCSVバックアップ、テストデータの削除を行います。" testId="admin-data-title" />
+      <PageTitle eyebrow="ADMIN" title="AI・データ管理" desc="AIプロンプトの編集、メンバーデータのCSVバックアップ、テストデータの削除を行います。" testId="admin-data-title" />
       <AiPrompt />
       <Exports />
       <Purge />

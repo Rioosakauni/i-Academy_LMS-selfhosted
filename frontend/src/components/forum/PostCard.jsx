@@ -7,7 +7,7 @@ import { api, fmtDate, formatErr } from "@/lib/api";
 const Author = ({ name, role, at }) => (
   <div className="flex flex-wrap items-center gap-2 text-xs">
     <span className="font-bold text-slate-900">{name}</span>
-    {role === "teacher" && <span className="rounded-full bg-teal-600 px-2 py-0.5 text-[10px] font-bold text-white">教員</span>}
+    {role === "mentor" && <span className="rounded-full bg-teal-600 px-2 py-0.5 text-[10px] font-bold text-white">メンター</span>}
     <span className="text-slate-400">{fmtDate(at)}</span>
   </div>
 );

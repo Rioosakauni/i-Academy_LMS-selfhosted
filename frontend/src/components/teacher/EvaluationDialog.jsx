@@ -22,7 +22,7 @@ export const EvaluationDialog = ({ open, onOpenChange, studentId, kind, onSaved 
     if (!Object.values(answers).some(Boolean)) return toast.error("少なくとも1つのコンピテンシーを評価してください");
     setBusy(true);
     try {
-      const { data } = await api.post("/teacher/assessments", { student_id: studentId, deliverable_kind: kind.kind, answers, comment });
+      const { data } = await api.post("/mentor/assessments", { student_id: studentId, deliverable_kind: kind.kind, answers, comment });
       toast.success("評価を記録しました");
       setAnswers({});
       setComment("");
@@ -39,7 +39,7 @@ export const EvaluationDialog = ({ open, onOpenChange, studentId, kind, onSaved 
       <DialogContent className="max-h-[92vh] max-w-2xl overflow-y-auto rounded-2xl" data-testid="evaluation-dialog">
         <DialogHeader>
           <DialogTitle className="text-xl font-extrabold">コンピテンシー評価：{kind?.label}</DialogTitle>
-          <DialogDescription>ルーブリックに基づいて評価します。この評価は教員のみが閲覧でき、学生には表示されません。</DialogDescription>
+          <DialogDescription>ルーブリックに基づいて評価します。この評価はメンターのみが閲覧でき、メンバーには表示されません。</DialogDescription>
         </DialogHeader>
         {!m ? <Loader2 className="h-5 w-5 animate-spin text-slate-400" /> : (
           <div className="space-y-3">

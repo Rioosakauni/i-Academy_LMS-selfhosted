@@ -4,7 +4,7 @@ from typing import List
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, field_validator
 
-from core import db, now, require_roles
+from core import db, now, require_roles, STAFF_ROLES
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 admin_only = require_roles("admin")
@@ -27,8 +27,8 @@ class StaffIn(BaseModel):
     @field_validator("roles")
     @classmethod
     def valid_roles(cls, v: List[str]) -> List[str]:
-        if not v or any(r not in ("teacher", "admin") for r in v):
-            raise ValueError("ロールは teacher / admin から選択してください")
+        if not v or any(r not in STAFF_ROLES for r in v):
+            raise ValueError("ロールは メンター / 管理者 から選択してください")
         return list(dict.fromkeys(v))
 
 

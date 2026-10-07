@@ -14,20 +14,20 @@ export default function TeacherStudentDetail() {
   const [comps, setComps] = useState([]);
 
   useEffect(() => {
-    api.get(`/teacher/students/${userId}`).then((r) => setD(r.data)).catch((e) => toast.error(formatErr(e)));
+    api.get(`/mentor/members/${userId}`).then((r) => setD(r.data)).catch((e) => toast.error(formatErr(e)));
     api.get("/masters/competencies").then((r) => setComps(r.data)).catch(() => {});
   }, [userId]);
 
   if (!d) return <FullLoader />;
   return (
     <div className="pt-8">
-      <Link to="/teacher" className="inline-flex items-center gap-1 text-sm font-bold text-slate-500 hover:text-slate-900" data-testid="back-to-dashboard"><ArrowLeft className="h-4 w-4" /> 進捗ダッシュボードへ</Link>
+      <Link to="/mentor" className="inline-flex items-center gap-1 text-sm font-bold text-slate-500 hover:text-slate-900" data-testid="back-to-dashboard"><ArrowLeft className="h-4 w-4" /> 進捗ダッシュボードへ</Link>
       <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl" data-testid="student-detail-name">{d.profile?.name || "（プロフィール未設定）"}</h1>
       <ProfileCard profile={d.profile} persona={d.persona} email={d.user.email} />
-      <Block title="自己アセスメント × 教員評価の比較（教員のみ閲覧）" testId="student-compare">
-        {!d.self_assessments.length && !d.teacher_assessments.length ? <Empty>自己アセスメント・教員評価がまだありません</Empty> : (
+      <Block title="自己アセスメント × メンター評価の比較（メンターのみ閲覧）" testId="student-compare">
+        {!d.self_assessments.length && !d.teacher_assessments.length ? <Empty>自己アセスメント・メンター評価がまだありません</Empty> : (
           <>
-            <p className="mb-2 text-xs text-slate-500">実線＝学生の最新の自己アセスメント、破線＝教員評価（成果物ごとの最新）。カーソルを合わせると、どの成果物についての評価かを表示します。</p>
+            <p className="mb-2 text-xs text-slate-500">実線＝メンバーの最新の自己アセスメント、破線＝メンター評価（成果物ごとの最新）。カーソルを合わせると、どの成果物についての評価かを表示します。</p>
             <CompareRadar competencies={comps} selfLatest={d.self_assessments[d.self_assessments.length - 1]} evaluations={d.teacher_assessments} />
           </>
         )}
@@ -37,7 +37,7 @@ export default function TeacherStudentDetail() {
           <div className="space-y-4"><AssessmentRadar competencies={comps} history={d.self_assessments} /><AssessmentTable competencies={comps} history={d.self_assessments} /></div>
         )}
       </Block>
-      <Block title="最終成果物とコンピテンシー評価（教員のみ閲覧）" testId="student-deliverables">
+      <Block title="最終成果物とコンピテンシー評価（メンターのみ閲覧）" testId="student-deliverables">
         <DeliverableEvaluations studentId={d.user.id} deliverables={d.deliverables} evaluations={d.teacher_assessments}
           onEvaluated={(t) => setD({ ...d, teacher_assessments: [t, ...d.teacher_assessments] })} />
       </Block>

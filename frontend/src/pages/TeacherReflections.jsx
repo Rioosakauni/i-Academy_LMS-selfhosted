@@ -24,20 +24,20 @@ export default function TeacherReflections() {
 
   const load = useCallback(() => {
     setRows(null);
-    api.get("/teacher/reflections", { params: Object.fromEntries(Object.entries(f).filter(([, v]) => v)) })
+    api.get("/mentor/reflections", { params: Object.fromEntries(Object.entries(f).filter(([, v]) => v)) })
       .then((r) => setRows(r.data)).catch((e) => { toast.error(formatErr(e)); setRows([]); });
   }, [f]);
 
   useEffect(() => {
     api.get("/courses").then((r) => setCourses(r.data)).catch(() => {});
-    api.get("/teacher/students").then((r) => setStudents(r.data)).catch(() => {});
+    api.get("/mentor/members").then((r) => setStudents(r.data)).catch(() => {});
   }, []);
   useEffect(() => { load(); }, [load]);
 
   const download = async () => {
     setDl(true);
     try {
-      const { data } = await api.get("/teacher/reflections.csv", { params, responseType: "blob" });
+      const { data } = await api.get("/mentor/reflections.csv", { params, responseType: "blob" });
       const url = URL.createObjectURL(data);
       const a = document.createElement("a");
       a.href = url;

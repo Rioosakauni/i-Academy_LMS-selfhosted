@@ -8,10 +8,10 @@ const TEACHER_STYLES = { portfolio: { color: "#1d4ed8", dash: "6 4" }, pitch_sli
 
 const buildSeries = (selfLatest, evaluations) => {
   const series = [];
-  if (selfLatest) series.push({ ...SELF, name: "学生の自己アセスメント（最新）", sub: fmtDate(selfLatest.created_at), answers: selfLatest.answers });
+  if (selfLatest) series.push({ ...SELF, name: "メンバーの自己アセスメント（最新）", sub: fmtDate(selfLatest.created_at), answers: selfLatest.answers });
   KINDS.forEach(([kind, label]) => {
     const t = evaluations.find((e) => e.deliverable_kind === kind);
-    if (t) series.push({ key: kind, ...TEACHER_STYLES[kind], name: `教員評価：${label}`, sub: `${t.teacher_name}・${fmtDate(t.created_at)}`, answers: t.answers });
+    if (t) series.push({ key: kind, ...TEACHER_STYLES[kind], name: `メンター評価：${label}`, sub: `${t.teacher_name}・${fmtDate(t.created_at)}`, answers: t.answers });
   });
   return series;
 };

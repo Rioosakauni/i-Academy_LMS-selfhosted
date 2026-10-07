@@ -32,7 +32,7 @@ export const ReflectionDialog = ({ open, onOpenChange, courseId, onSaved }) => {
     if (Object.keys(e).length) return;
     setBusy(true);
     try {
-      const { data } = await api.post(`/student/courses/${courseId}/reflections`, form);
+      const { data } = await api.post(`/member/courses/${courseId}/reflections`, form);
       toast.success("振り返りを保存しました");
       setForm({ summary: "", level: null, rating: 0 });
       onSaved(data);

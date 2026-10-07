@@ -9,14 +9,14 @@ import { useAuth } from "@/context/AuthContext";
 import { api, formatErr, homeFor } from "@/lib/api";
 
 export const routeAfterLogin = async (data, intent, setMe) => {
-  if (intent === "student" && !data.roles.includes("student")) {
-    data = (await api.post("/auth/start-student")).data;
+  if (intent === "member" && !data.roles.includes("member")) {
+    data = (await api.post("/auth/start-member")).data;
   }
   setMe(data);
-  if (intent === "teacher" && !data.roles.includes("teacher")) {
-    toast.error("このアカウントは教員として登録されていません。管理者にお問い合わせください。");
+  if (intent === "mentor" && !data.roles.includes("mentor")) {
+    toast.error("このアカウントはメンターとして登録されていません。管理者にお問い合わせください。");
   }
-  if (intent === "student") return data.profile_complete ? "/student/courses" : "/student/profile";
+  if (intent === "member") return data.profile_complete ? "/member/courses" : "/member/profile";
   return homeFor(data);
 };
 
@@ -62,9 +62,9 @@ export const LoginDialog = ({ open, onOpenChange, intent }) => {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md rounded-2xl" data-testid="login-dialog">
         <DialogHeader>
-          <DialogTitle className="text-xl font-extrabold">{intent === "teacher" ? "教員としてログイン" : "学生としてログイン"}</DialogTitle>
+          <DialogTitle className="text-xl font-extrabold">{intent === "mentor" ? "メンターとしてログイン" : "メンバーとしてログイン"}</DialogTitle>
           <DialogDescription>
-            {intent === "teacher" ? "教員権限は、事前に登録されたメールアドレスにのみ付与されます。" : "大学のGoogleアカウントでログインしてください。"}
+            {intent === "mentor" ? "メンター権限は、事前に登録されたメールアドレスにのみ付与されます。" : "大学のGoogleアカウントでログインしてください。"}
           </DialogDescription>
         </DialogHeader>
         <GoogleButton intent={intent} />

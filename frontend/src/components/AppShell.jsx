@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
-import { BookOpen, CalendarDays, ChevronDown, Database, GraduationCap, Inbox, Layers, LineChart, LogOut, MessageSquare, NotebookPen, Package, Settings, Star, User, Users } from "lucide-react";
+import { BookOpen, ChevronDown, Compass, Database, GraduationCap, Inbox, Layers, LineChart, LogOut, MessageSquare, NotebookPen, Package, Settings, Star, User, Users } from "lucide-react";
 import { toast } from "sonner";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
@@ -8,23 +8,25 @@ import { useAuth } from "@/context/AuthContext";
 import { api, formatErr } from "@/lib/api";
 
 const TABS = {
-  student: [
-    { to: "/student/courses", label: "コース", icon: BookOpen, id: "courses" },
-    { to: "/student/profile", label: "プロフィール", icon: User, id: "profile" },
-    { to: "/student/assessment", label: "アセスメント", icon: LineChart, id: "assessment" },
-    { to: "/student/deliverables", label: "成果物", icon: Package, id: "deliverables" },
-    { to: "/student/forum", label: "フォーラム", icon: MessageSquare, id: "forum" },
+  member: [
+    { to: "/member/courses", label: "コース", icon: BookOpen, id: "courses" },
+    { to: "/member/resources", label: "リソース", icon: Compass, id: "resources" },
+    { to: "/member/profile", label: "プロフィール", icon: User, id: "profile" },
+    { to: "/member/assessment", label: "アセスメント", icon: LineChart, id: "assessment" },
+    { to: "/member/deliverables", label: "成果物", icon: Package, id: "deliverables" },
+    { to: "/member/forum", label: "フォーラム", icon: MessageSquare, id: "forum" },
   ],
-  teacher: [
-    { to: "/teacher", label: "進捗ダッシュボード", icon: Users, id: "students", end: true },
-    { to: "/teacher/reflections", label: "振り返りデータ", icon: NotebookPen, id: "reflections" },
-    { to: "/teacher/ratings", label: "おすすめ度", icon: Star, id: "ratings" },
-    { to: "/teacher/consultations", label: "相談一覧", icon: Inbox, id: "consultations" },
-    { to: "/teacher/forum", label: "フォーラム", icon: MessageSquare, id: "teacher-forum" },
+  mentor: [
+    { to: "/mentor", label: "進捗ダッシュボード", icon: Users, id: "members", end: true },
+    { to: "/mentor/reflections", label: "振り返りデータ", icon: NotebookPen, id: "reflections" },
+    { to: "/mentor/ratings", label: "おすすめ度", icon: Star, id: "ratings" },
+    { to: "/mentor/consultations", label: "相談一覧", icon: Inbox, id: "consultations" },
+    { to: "/mentor/resources", label: "リソース管理", icon: Compass, id: "mentor-resources" },
+    { to: "/mentor/forum", label: "フォーラム", icon: MessageSquare, id: "mentor-forum" },
   ],
   admin: [
-    { to: "/admin", label: "教員・管理者", icon: Settings, id: "staff", end: true },
-    { to: "/admin/events", label: "イベント", icon: CalendarDays, id: "admin-events" },
+    { to: "/admin", label: "メンター・管理者", icon: Settings, id: "staff", end: true },
+    { to: "/admin/resources", label: "リソース", icon: Compass, id: "admin-resources" },
     { to: "/admin/courses", label: "講座", icon: BookOpen, id: "admin-courses" },
     { to: "/admin/masters", label: "マスタ", icon: Layers, id: "admin-masters" },
     { to: "/admin/data", label: "AI・データ", icon: Database, id: "admin-data" },
@@ -34,12 +36,12 @@ const TABS = {
 const ModeToggle = ({ mode }) => {
   const { me, setMe } = useAuth();
   const navigate = useNavigate();
-  if (!me.roles.includes("teacher")) return null;
-  const toStudent = async () => {
+  if (!me.roles.includes("mentor")) return null;
+  const toMember = async () => {
     try {
-      const data = me.roles.includes("student") ? me : (await api.post("/auth/start-student")).data;
+      const data = me.roles.includes("member") ? me : (await api.post("/auth/start-member")).data;
       setMe(data);
-      navigate(data.profile_complete ? "/student/courses" : "/student/profile");
+      navigate(data.profile_complete ? "/member/courses" : "/member/profile");
     } catch (e) {
       toast.error(formatErr(e));
     }
@@ -48,11 +50,11 @@ const ModeToggle = ({ mode }) => {
     `flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-bold transition-colors ${active ? "bg-slate-900 text-white" : "text-slate-500 hover:text-slate-900"}`;
   return (
     <div className="flex rounded-full bg-slate-100 p-1" data-testid="mode-toggle">
-      <button className={cls(mode === "student")} onClick={toStudent} aria-label="学生画面" data-testid="mode-toggle-student">
-        <GraduationCap className="h-4 w-4" /> <span className="hidden sm:inline">学生</span>
+      <button className={cls(mode === "member")} onClick={toMember} aria-label="メンバー画面" data-testid="mode-toggle-member">
+        <GraduationCap className="h-4 w-4" /> <span className="hidden sm:inline">メンバー</span>
       </button>
-      <button className={cls(mode === "teacher")} onClick={() => navigate("/teacher")} aria-label="教員画面" data-testid="mode-toggle-teacher">
-        <Users className="h-4 w-4" /> <span className="hidden sm:inline">教員</span>
+      <button className={cls(mode === "mentor")} onClick={() => navigate("/mentor")} aria-label="メンター画面" data-testid="mode-toggle-mentor">
+        <Users className="h-4 w-4" /> <span className="hidden sm:inline">メンター</span>
       </button>
       {me.roles.includes("admin") && (
         <button className={cls(mode === "admin")} onClick={() => navigate("/admin/courses")} aria-label="管理画面" data-testid="mode-toggle-admin">
@@ -66,7 +68,7 @@ const ModeToggle = ({ mode }) => {
 const UserMenu = () => {
   const { me, logout } = useAuth();
   const navigate = useNavigate();
-  const label = me.student_name || me.name || me.email;
+  const label = me.member_name || me.name || me.email;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>

@@ -11,7 +11,7 @@ export default function TeacherStudents() {
   const [rows, setRows] = useState(null);
 
   useEffect(() => {
-    api.get("/teacher/students").then((r) => setRows(r.data)).catch((e) => { toast.error(formatErr(e)); setRows([]); });
+    api.get("/mentor/members").then((r) => setRows(r.data)).catch((e) => { toast.error(formatErr(e)); setRows([]); });
   }, []);
 
   if (!rows) return <FullLoader />;
@@ -30,10 +30,10 @@ export default function TeacherStudents() {
           </TableHeader>
           <TableBody>
             {rows.length === 0 && (
-              <TableRow><TableCell colSpan={7} className="py-10 text-center text-slate-400" data-testid="teacher-students-empty">まだ学生が登録されていません</TableCell></TableRow>
+              <TableRow><TableCell colSpan={7} className="py-10 text-center text-slate-400" data-testid="teacher-students-empty">まだメンバーが登録されていません</TableCell></TableRow>
             )}
             {rows.map((r) => (
-              <TableRow key={r.user_id} data-testid={`teacher-student-row-${r.user_id}`} onClick={() => navigate(`/teacher/students/${r.user_id}`)} className="cursor-pointer hover:bg-amber-50/50">
+              <TableRow key={r.user_id} data-testid={`teacher-student-row-${r.user_id}`} onClick={() => navigate(`/mentor/members/${r.user_id}`)} className="cursor-pointer hover:bg-amber-50/50">
                 <TableCell className="font-bold">{r.profile?.name || <span className="text-slate-400">未設定</span>}<span className="block text-xs font-normal text-slate-400">{r.email}</span></TableCell>
                 <TableCell>{r.profile?.affiliation || "—"}</TableCell>
                 <TableCell className="min-w-[200px] text-xs">{r.persona_text || "—"}</TableCell>
