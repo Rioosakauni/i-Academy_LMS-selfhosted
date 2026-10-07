@@ -13,6 +13,8 @@ ACCOUNTS = [
     ("test.student2@example.com", "テストメンバー2", ["member"], None),
     ("test.teacher@example.com", "テストメンター", [], ["mentor"]),
     ("test.admin@example.com", "テスト管理者", [], ["mentor", "admin"]),
+    ("test.startup1@example.com", "テストスタートアップ1", [], None),
+    ("test.startup2@example.com", "テストスタートアップ2", [], None),
 ]
 
 

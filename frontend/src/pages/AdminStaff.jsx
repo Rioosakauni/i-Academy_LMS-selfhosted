@@ -34,7 +34,7 @@ const StaffForm = ({ onSaved }) => {
       <Input placeholder="mentor@osaka-u.ac.jp" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="md:max-w-xs" data-testid="staff-email-input" />
       <div className="flex gap-4">
         {Object.entries(ROLE_LABEL).map(([r, label]) => (
-          <label key={r} className="flex items-center gap-2 text-sm font-semibold">
+          <label key={r} className="flex shrink-0 items-center gap-2 whitespace-nowrap text-sm font-semibold">
             <Checkbox checked={form.roles.includes(r)} onCheckedChange={() => toggle(r)} data-testid={`staff-role-${r}`} /> {label}
           </label>
         ))}

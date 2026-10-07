@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
-import { BookOpen, ChevronDown, Compass, Database, GraduationCap, Inbox, Layers, LineChart, LogOut, MessageSquare, NotebookPen, Package, Settings, Star, User, Users } from "lucide-react";
+import { BookOpen, Building2, ChevronDown, Compass, Database, GraduationCap, Handshake, Inbox, Layers, LineChart, LogOut, MessageSquare, NotebookPen, Package, Settings, Star, Tags, User, UserRoundSearch, Users } from "lucide-react";
 import { toast } from "sonner";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
@@ -15,6 +15,15 @@ const TABS = {
     { to: "/member/assessment", label: "アセスメント", icon: LineChart, id: "assessment" },
     { to: "/member/deliverables", label: "成果物", icon: Package, id: "deliverables" },
     { to: "/member/forum", label: "フォーラム", icon: MessageSquare, id: "forum" },
+    { to: "/member/public-profile", label: "公開プロフィール", icon: UserRoundSearch, id: "public-profile" },
+    { to: "/member/startups", label: "スタートアップ", icon: Building2, id: "startups" },
+    { to: "/member/matches", label: "マッチング", icon: Handshake, id: "matches" },
+    { to: "/member/ratings", label: "評価する", icon: Star, id: "member-ratings" },
+  ],
+  startup: [
+    { to: "/startup", label: "団体プロフィール", icon: Building2, id: "startup-home", end: true },
+    { to: "/startup/members", label: "メンバー", icon: UserRoundSearch, id: "startup-members" },
+    { to: "/startup/matches", label: "マッチング", icon: Handshake, id: "startup-matches" },
   ],
   mentor: [
     { to: "/mentor", label: "進捗ダッシュボード", icon: Users, id: "members", end: true },
@@ -23,10 +32,13 @@ const TABS = {
     { to: "/mentor/consultations", label: "相談一覧", icon: Inbox, id: "consultations" },
     { to: "/mentor/resources", label: "リソース管理", icon: Compass, id: "mentor-resources" },
     { to: "/mentor/forum", label: "フォーラム", icon: MessageSquare, id: "mentor-forum" },
+    { to: "/mentor/member-ratings", label: "メンバーからの評価", icon: Star, id: "mentor-member-ratings" },
   ],
   admin: [
     { to: "/admin", label: "メンター・管理者", icon: Settings, id: "staff", end: true },
     { to: "/admin/resources", label: "リソース", icon: Compass, id: "admin-resources" },
+    { to: "/admin/startups", label: "スタートアップ・通報", icon: Building2, id: "admin-startups" },
+    { to: "/admin/tags", label: "タグ", icon: Tags, id: "admin-tags" },
     { to: "/admin/courses", label: "講座", icon: BookOpen, id: "admin-courses" },
     { to: "/admin/masters", label: "マスタ", icon: Layers, id: "admin-masters" },
     { to: "/admin/data", label: "AI・データ", icon: Database, id: "admin-data" },
@@ -68,7 +80,7 @@ const ModeToggle = ({ mode }) => {
 const UserMenu = () => {
   const { me, logout } = useAuth();
   const navigate = useNavigate();
-  const label = me.member_name || me.name || me.email;
+  const label = me.org_name || me.member_name || me.name || me.email;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>

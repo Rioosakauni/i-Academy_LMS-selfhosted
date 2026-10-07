@@ -24,11 +24,14 @@ class GoogleSessionIn(BaseModel):
 
 async def build_me(user: dict) -> dict:
     profile = await db.student_profiles.find_one({"user_id": user["id"]}, NO_ID)
+    startup = await db.startups.find_one({"user_id": user["id"]}, {"_id": 0, "status": 1, "org_name": 1})
     return {
         "id": user["id"], "email": user["email"], "name": user.get("name", ""),
         "picture": user.get("picture", ""), "roles": user["roles"],
         "profile_complete": bool(profile and profile.get("consent_at")),
         "member_name": profile["name"] if profile else None,
+        "startup_status": startup["status"] if startup else None,
+        "org_name": startup["org_name"] if startup else None,
     }
 
 
@@ -98,6 +101,8 @@ async def logout(request: Request, response: Response):
 
 @router.post("/start-member")
 async def start_member(user: dict = Depends(get_current_user)):
+    if "startup" in user["roles"]:
+        raise HTTPException(409, "スタートアップのアカウントではメンバーとして利用できません。別のアカウントでログインしてください")
     if "member" not in user["roles"]:
         user["roles"] = ["member"] + user["roles"]
         await db.users.update_one({"id": user["id"]}, {"$set": {"roles": user["roles"], "updated_at": now()}})

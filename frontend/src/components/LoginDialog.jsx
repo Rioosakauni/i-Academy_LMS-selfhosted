@@ -17,6 +17,7 @@ export const routeAfterLogin = async (data, intent, setMe) => {
     toast.error("このアカウントはメンターとして登録されていません。管理者にお問い合わせください。");
   }
   if (intent === "member") return data.profile_complete ? "/member/courses" : "/member/profile";
+  if (intent === "startup") return "/startup";
   return homeFor(data);
 };
 
@@ -62,9 +63,9 @@ export const LoginDialog = ({ open, onOpenChange, intent }) => {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md rounded-2xl" data-testid="login-dialog">
         <DialogHeader>
-          <DialogTitle className="text-xl font-extrabold">{intent === "mentor" ? "メンターとしてログイン" : "メンバーとしてログイン"}</DialogTitle>
+          <DialogTitle className="text-xl font-extrabold">{intent === "mentor" ? "メンターとしてログイン" : intent === "startup" ? "スタートアップとしてログイン・申請" : "メンバーとしてログイン"}</DialogTitle>
           <DialogDescription>
-            {intent === "mentor" ? "メンター権限は、事前に登録されたメールアドレスにのみ付与されます。" : "大学のGoogleアカウントでログインしてください。"}
+            {intent === "mentor" ? "メンター権限は、事前に登録されたメールアドレスにのみ付与されます。" : intent === "startup" ? "ログイン後に申請フォームが表示されます。管理者の承認後に公開されます（メンバーとは別のアカウントを使ってください）。" : "大学のGoogleアカウントでログインしてください。"}
           </DialogDescription>
         </DialogHeader>
         <GoogleButton intent={intent} />

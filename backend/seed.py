@@ -1,7 +1,7 @@
 import os
 from core import db, now
 from seed_data import (PHASES, PERSONAS, COURSES, RUBRIC_LEVELS, COMPETENCIES, CONSENT_DOCUMENT,
-                       FRIENDLY_TITLES, DEFAULT_AI_PROMPT)
+                       FRIENDLY_TITLES, DEFAULT_AI_PROMPT, DEFAULT_TAGS)
 
 RUBRIC_V2_IDS = ("comp-6", "comp-7")
 
@@ -37,6 +37,19 @@ async def create_indexes():
         await db[col].create_index([("user_id", 1), ("created_at", -1)])
     await db.resources.create_index("id", unique=True)
     await db.resources.create_index([("status", 1), ("deadline", 1)])
+    await db.tags.create_index("id", unique=True)
+    await db.startups.create_index("id", unique=True)
+    await db.startups.create_index("user_id", unique=True)
+    await db.startup_needs.create_index("startup_id")
+    await db.member_public_profiles.create_index("anon_id", unique=True)
+    await db.member_public_profiles.create_index("user_id", unique=True)
+    for col in ("member_interests", "visibility_settings"):
+        await db[col].create_index("user_id", unique=True)
+    await db.profile_view_logs.create_index([("anon_id", 1), ("viewed_at", -1)])
+    await db.match_requests.create_index([("member_user_id", 1), ("startup_id", 1)])
+    await db.matches.create_index([("member_user_id", 1), ("startup_id", 1)])
+    await db.messages.create_index([("match_id", 1), ("created_at", 1)])
+    await db.member_ratings.create_index([("member_user_id", 1), ("target_type", 1), ("ref_id", 1)], unique=True)
 
 
 async def _friendly_titles():
@@ -138,6 +151,9 @@ async def seed_masters():
     ])
     await _insert_missing("consent_documents", "version", [{**CONSENT_DOCUMENT, "is_current": True}])
     await _insert_missing("ai_prompts", "id", [{"id": "default", "system_prompt": DEFAULT_AI_PROMPT}])
+    await _insert_missing("tags", "id", [
+        {"id": f"tag-{i + 1:02d}", "name": name, "order": i + 1, "active": True} for i, name in enumerate(DEFAULT_TAGS)
+    ])
     admins = [e.strip().lower() for e in os.environ.get("ADMIN_EMAILS", "").split(",") if e.strip()]
     await _insert_missing("staff_allowlist", "email", [
         {"email": e, "roles": ["mentor", "admin"], "note": "初期管理者", "is_test": False} for e in admins

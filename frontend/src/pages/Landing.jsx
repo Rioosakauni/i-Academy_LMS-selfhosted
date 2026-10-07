@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, ChevronsDown, GraduationCap, Users } from "lucide-react";
+import { ArrowRight, Building2, ChevronsDown, GraduationCap, Users } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { LoginDialog } from "@/components/LoginDialog";
 import { homeFor } from "@/lib/api";
@@ -40,6 +40,10 @@ export default function Landing() {
               <button onClick={() => setIntent("mentor")} data-testid="landing-mentor-button"
                 className="flex items-center justify-center gap-2 rounded-full border border-white/70 px-8 py-3.5 text-base font-bold text-white backdrop-blur-sm transition-colors hover:bg-white/10">
                 <Users className="h-5 w-5" /> メンターとして始める
+              </button>
+              <button onClick={() => setIntent("startup")} data-testid="landing-startup-button"
+                className="flex items-center justify-center gap-2 rounded-full border border-white/70 px-8 py-3.5 text-base font-bold text-white backdrop-blur-sm transition-colors hover:bg-white/10">
+                <Building2 className="h-5 w-5" /> スタートアップとして申請
               </button>
             </>
           )}

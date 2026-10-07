@@ -18,6 +18,7 @@ export const fmtDate = (v) => (v ? new Date(v).toLocaleString("ja-JP", { dateSty
 
 export const homeFor = (me) => {
   if (!me) return "/";
+  if (me.roles.includes("startup")) return "/startup";
   if (me.roles.includes("mentor")) return "/mentor";
   if (me.roles.includes("admin")) return "/admin";
   if (me.roles.includes("member")) return me.profile_complete ? "/member/courses" : "/member/profile";

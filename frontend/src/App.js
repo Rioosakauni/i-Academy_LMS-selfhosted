@@ -22,6 +22,15 @@ import TeacherRatings from "@/pages/TeacherRatings";
 import TeacherConsultations from "@/pages/TeacherConsultations";
 import ResourceManager from "@/pages/AdminEvents";
 import ResourcesPage from "@/pages/ResourcesPage";
+import PublicProfilePage from "@/pages/PublicProfilePage";
+import StartupsPage from "@/pages/StartupsPage";
+import MatchesPage from "@/pages/MatchesPage";
+import RatingsPage from "@/pages/RatingsPage";
+import StartupHome from "@/pages/StartupHome";
+import StartupMembers from "@/pages/StartupMembers";
+import AdminStartups from "@/pages/AdminStartups";
+import AdminTags from "@/pages/AdminTags";
+import MentorMemberRatings from "@/pages/MentorMemberRatings";
 import AdminCourses from "@/pages/AdminCourses";
 import AdminMasters from "@/pages/AdminMasters";
 import AdminData from "@/pages/AdminData";
@@ -50,6 +59,17 @@ function AppRouter() {
         <Route path="/member/assessment" element={<AssessmentPage />} />
         <Route path="/member/deliverables" element={<DeliverablesPage />} />
         <Route path="/member/forum" element={<ForumPage />} />
+        <Route path="/member/public-profile" element={<PublicProfilePage />} />
+        <Route path="/member/startups" element={<StartupsPage />} />
+        <Route path="/member/matches" element={<MatchesPage side="member" />} />
+        <Route path="/member/ratings" element={<RatingsPage />} />
+      </Route>
+      <Route element={<RequireAuth><AppShell mode="startup" /></RequireAuth>}>
+        <Route path="/startup" element={<StartupHome />} />
+      </Route>
+      <Route element={<RequireAuth roles={["startup"]}><AppShell mode="startup" /></RequireAuth>}>
+        <Route path="/startup/members" element={<StartupMembers />} />
+        <Route path="/startup/matches" element={<MatchesPage side="startup" />} />
       </Route>
       <Route element={<RequireAuth roles={["mentor", "admin"]}><AppShell mode="mentor" /></RequireAuth>}>
         <Route path="/mentor" element={<TeacherStudents />} />
@@ -59,10 +79,13 @@ function AppRouter() {
         <Route path="/mentor/consultations" element={<TeacherConsultations />} />
         <Route path="/mentor/resources" element={<ResourceManager />} />
         <Route path="/mentor/forum" element={<ForumPage />} />
+        <Route path="/mentor/member-ratings" element={<MentorMemberRatings />} />
       </Route>
       <Route element={<RequireAuth roles={["admin"]}><AppShell mode="admin" /></RequireAuth>}>
         <Route path="/admin" element={<AdminStaff />} />
         <Route path="/admin/resources" element={<ResourceManager />} />
+        <Route path="/admin/startups" element={<AdminStartups />} />
+        <Route path="/admin/tags" element={<AdminTags />} />
         <Route path="/admin/courses" element={<AdminCourses />} />
         <Route path="/admin/masters" element={<AdminMasters />} />
         <Route path="/admin/data" element={<AdminData />} />

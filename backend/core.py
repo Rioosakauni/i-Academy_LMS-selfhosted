@@ -21,6 +21,8 @@ USER_DATA_COLLECTIONS = [
     "student_profiles", "student_profile_history", "consent_records", "user_sessions",
     "ai_feedbacks", "learner_entries", "reflections", "course_ratings", "forum_posts",
     "forum_comments", "consultations", "self_assessments", "teacher_assessments", "deliverables",
+    "member_interests", "member_public_profiles", "visibility_settings", "match_requests", "matches",
+    "reports", "member_ratings",
 ]
 
 
@@ -106,7 +108,13 @@ def require_roles(*roles):
 async def purge_users(ids: list) -> dict:
     """Delete users and every record they own (test-data cleanup)."""
     owner = {"$or": [{"user_id": {"$in": ids}}, {"author_id": {"$in": ids}}, {"student_id": {"$in": ids}},
-                     {"teacher_id": {"$in": ids}}]}
+                     {"teacher_id": {"$in": ids}}, {"member_user_id": {"$in": ids}}]}
+    from eco import delete_startup_cascade
+    await delete_startup_cascade([s["id"] for s in await db.startups.find({"user_id": {"$in": ids}}, {"_id": 0, "id": 1}).to_list(10000)])
+    anon = [p["anon_id"] for p in await db.member_public_profiles.find({"user_id": {"$in": ids}}, {"_id": 0, "anon_id": 1}).to_list(100000)]
+    await db.profile_view_logs.delete_many({"anon_id": {"$in": anon}})
+    mids = [m["id"] for m in await db.matches.find({"member_user_id": {"$in": ids}}, {"_id": 0, "id": 1}).to_list(100000)]
+    await db.messages.delete_many({"match_id": {"$in": mids}})
     posts = [p["id"] for p in await db.forum_posts.find({"author_id": {"$in": ids}}, {"_id": 0, "id": 1}).to_list(100000)]
     counts = {"forum_comments_on_posts": (await db.forum_comments.delete_many({"post_id": {"$in": posts}})).deleted_count}
     for col in USER_DATA_COLLECTIONS:
