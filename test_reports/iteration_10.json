@@ -1,0 +1,29 @@
+{
+  "summary": "Phase 9 internship management validated end-to-end. Added /app/backend/tests/test_phase9_internships.py (10 pytest tests, ALL PASSED in ~4.4s) covering: (A) Full status flow scheduling→interning→continued→ended with 409 duplicate guard, 400 wrong-status guards (decision in scheduling, start on interning, feedback before ended), 422 invalid date; (B) Decision semantics — member continue leaves status=interning with my_decision=continue, startup side sees other_decided=true & my_decision empty; both-continue flips to continued and resets decisions; any end → ended immediately (verified with startup-end-wins subtest); (C) Feedback — both sides can post, each party sees own under feedbacks.mine and the OTHER under feedbacks.other; (D) History array appended with every transition and ordered ascending by time; (E) Access control — /api/member/matches/{other mid}/internship ⇒ 404 for non-owner member; (F) Startup-side payload scan — zero occurrences of member_user_id / user_id / email / 'テストメンバー2' and payload keys bounded to {id,status,status_label,start_date,period,history,my_decision,other_decided,feedbacks}; (G) /api/mentor/members/{uid}/eco returns matches with org_name, status, internships (decisions dict + feedbacks for both sides) + pending_requests, contains ZERO message bodies (no 'body'/'sender' JSON keys), member & startup roles → 403, mentor & admin → 200. Frontend Playwright (preview URL): mentor /mentor/members/user_dd20583c49e3 renders member-eco-status block with member-eco-match-match_cf77318ac0da card, 5 internship-steps groups covering match history, and both TEST_メンバー振り返り & TEST_スタートアップ振り返り comments displayed. Startup /startup/matches → clicking match-match_cf77318ac0da expands internship-panel showing internship-steps, internship-history, internship-dates, internship-feedback form and internship-recreate-button (since latest internship is ended); mediation notice present; zero PII leak in rendered HTML. Regression: pre-existing test_phase7_8_eco.py 26/27 passed; the one failure (test_profile_views expects a 'TEST_ローカルラボ' profile-view that no longer exists in seeded data) is pre-existing environmental state, unrelated to Phase 9.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_phase9_internships.py", "/app/test_reports/pytest/phase9.xml"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "routes/internships.py: build(side, prefix, owner_dep) factory elegantly produces symmetric member and startup routers from the same code — single source of truth prevents side-specific drift. internship_view(i, side) with side=None acts as the staff/admin shape (full decisions dict + both feedbacks under 'member'/'startup' keys), while side='member'/'startup' hides the opponent's current decision (only other_decided bool exposed) and relabels feedbacks as 'mine'/'other'. Correct and minimal.",
+    "Decisions reset to {} on continued transition — prevents stale decisions from a previous cycle polluting the next period end. Verified in test_full_flow.",
+    "end wins over continue: branch order in decide() short-circuits on body.decision=='end' before the both-continue check, so any 'end' choice ends the internship regardless of the other side's prior 'continue'. Verified.",
+    "feedback endpoint uses upsert keyed on (internship_id, side) — idempotent, no duplicates.",
+    "GET /matches/{mid}/internship returns the MOST RECENT internship via sort created_at -1 — correct for recreate flow after an ended cycle.",
+    "mentor_eco endpoint explicitly excludes message bodies by not touching db.messages at all (only matches, startups, internships, match_requests). Clean separation.",
+    "No ObjectId leakage — NO_ID projection ({_id:0}) applied consistently.",
+    "Minor nit: StartIn.start_date uses max_length=10 only (no min_length). Pydantic field_validator catches invalid format via date.fromisoformat, so a 1-character string → 422, which is fine. '' → 422 too. OK as-is."
+  ],
+  "updated_files": ["/app/backend/tests/test_phase9_internships.py"],
+  "success_rate": {"backend": "100% (10/10 phase9) + 96% (26/27 phase7_8 regression, 1 preexisting env drift)", "frontend": "100% of in-scope flows verified"},
+  "test_credentials": "test.student2 / test.startup2 / test.teacher / test.admin — password IAcademy-Test-2026 (per /app/memory/test_credentials.md). All tested successfully.",
+  "seed_data_creation": "Pytest left a few internships on match_cf77318ac0da for test.startup2 ↔ test.student2 (all ended). Member feedback 'TEST_メンバー振り返り' and startup feedback 'TEST_スタートアップ振り返り' attached to one of them. No writes to real/customer data (test.startup1's innovatorsclub untouched).",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Phase 9 flows and PII constraints are fully covered by /app/backend/tests/test_phase9_internships.py and remain stable across repeated runs (tests always end any live internship via _ensure_fresh helper before starting). The frontend member /member/matches path requires a completed student_profile (student2 has none), so UI tests for the member side of InternshipPanel were skipped intentionally — mentor view and startup view both confirmed. If a future test needs member UI, PUT /api/member/profile with consent_agreed=true first. The pre-existing phase7_8 failure test_profile_views is unrelated to Phase 9.",
+  "rca of the issue": "No bugs found. Phase 9 implementation is correct, symmetric across member/startup sides, properly guards status transitions, maintains history for every change, and respects the PII contract on the startup side and the message-body privacy contract on the mentor/admin side."
+}
