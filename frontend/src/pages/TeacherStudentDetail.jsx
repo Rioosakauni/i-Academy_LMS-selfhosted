@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import { FullLoader } from "@/components/RequireAuth";
 import { AssessmentRadar, AssessmentTable } from "@/components/assessment/AssessmentHistory";
+import { MemberEcoStatus } from "@/components/eco/MemberEcoStatus";
 import { CompareRadar } from "@/components/teacher/CompareRadar";
 import { Block, DeliverableEvaluations, Empty, ProfileCard, ReflectionList, STATUS } from "@/components/teacher/StudentSections";
 import { api, fmtDate, formatErr } from "@/lib/api";
@@ -24,6 +25,7 @@ export default function TeacherStudentDetail() {
       <Link to="/mentor" className="inline-flex items-center gap-1 text-sm font-bold text-slate-500 hover:text-slate-900" data-testid="back-to-dashboard"><ArrowLeft className="h-4 w-4" /> 進捗ダッシュボードへ</Link>
       <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl" data-testid="student-detail-name">{d.profile?.name || "（プロフィール未設定）"}</h1>
       <ProfileCard profile={d.profile} persona={d.persona} email={d.user.email} />
+      <MemberEcoStatus userId={userId} />
       <Block title="自己アセスメント × メンター評価の比較（メンターのみ閲覧）" testId="student-compare">
         {!d.self_assessments.length && !d.teacher_assessments.length ? <Empty>自己アセスメント・メンター評価がまだありません</Empty> : (
           <>

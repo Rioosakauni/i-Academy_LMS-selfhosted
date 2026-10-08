@@ -109,7 +109,8 @@ async def purge_users(ids: list) -> dict:
     """Delete users and every record they own (test-data cleanup)."""
     owner = {"$or": [{"user_id": {"$in": ids}}, {"author_id": {"$in": ids}}, {"student_id": {"$in": ids}},
                      {"teacher_id": {"$in": ids}}, {"member_user_id": {"$in": ids}}]}
-    from eco import delete_startup_cascade
+    from eco import delete_startup_cascade, delete_internships
+    await delete_internships({"member_user_id": {"$in": ids}})
     await delete_startup_cascade([s["id"] for s in await db.startups.find({"user_id": {"$in": ids}}, {"_id": 0, "id": 1}).to_list(10000)])
     anon = [p["anon_id"] for p in await db.member_public_profiles.find({"user_id": {"$in": ids}}, {"_id": 0, "anon_id": 1}).to_list(100000)]
     await db.profile_view_logs.delete_many({"anon_id": {"$in": anon}})

@@ -41,6 +41,11 @@ async def create_indexes():
     await db.startups.create_index("id", unique=True)
     await db.startups.create_index("user_id", unique=True)
     await db.startup_needs.create_index("startup_id")
+    await db.internships.create_index("id", unique=True)
+    await db.internships.create_index([("match_id", 1), ("created_at", -1)])
+    await db.internships.create_index("member_user_id")
+    for col in ("internship_status_history", "internship_feedbacks"):
+        await db[col].create_index("internship_id")
     await db.member_public_profiles.create_index("anon_id", unique=True)
     await db.member_public_profiles.create_index("user_id", unique=True)
     for col in ("member_interests", "visibility_settings"):

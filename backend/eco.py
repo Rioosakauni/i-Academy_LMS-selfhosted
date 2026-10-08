@@ -146,7 +146,15 @@ async def create_report(reporter_side: str, member_uid: str, anon_id: str, start
     return {"ok": True}
 
 
+async def delete_internships(q: dict) -> None:
+    ids = [i["id"] for i in await db.internships.find(q, {"_id": 0, "id": 1}).to_list(100000)]
+    await db.internship_status_history.delete_many({"internship_id": {"$in": ids}})
+    await db.internship_feedbacks.delete_many({"internship_id": {"$in": ids}})
+    await db.internships.delete_many({"id": {"$in": ids}})
+
+
 async def delete_startup_cascade(sids: list) -> None:
+    await delete_internships({"startup_id": {"$in": sids}})
     mids = [m["id"] for m in await db.matches.find({"startup_id": {"$in": sids}}, {"_id": 0, "id": 1}).to_list(100000)]
     await db.messages.delete_many({"match_id": {"$in": mids}})
     for col in ("startup_needs", "profile_view_logs", "match_requests", "matches", "reports", "member_ratings"):

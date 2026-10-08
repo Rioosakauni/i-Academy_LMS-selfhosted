@@ -11,7 +11,7 @@ from starlette.middleware.cors import CORSMiddleware  # noqa: E402
 from core import client  # noqa: E402
 from seed import create_indexes, seed_masters, apply_migrations  # noqa: E402
 from routes import (auth, masters, member, mentor, admin, learning, resources, forum, records,  # noqa: E402
-                    mentor_insights, mentor_ops, admin_content, admin_data, member_eco, startup, admin_eco)
+                    mentor_insights, mentor_ops, admin_content, admin_data, member_eco, startup, admin_eco, internships)
 from storage import init_storage  # noqa: E402
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
@@ -26,7 +26,7 @@ async def health():
 
 
 for r in (auth.router, masters.router, member.router, learning.router, resources.router, forum.router, records.router,
-          mentor.router, mentor_insights.router, mentor_ops.router, member_eco.router, startup.router, admin_eco.router, admin.router, admin_content.router, admin_data.router):
+          mentor.router, mentor_insights.router, mentor_ops.router, member_eco.router, startup.router, admin_eco.router, internships.member_router, internships.startup_router, admin.router, admin_content.router, admin_data.router):
     api.include_router(r)
 app.include_router(api)
 

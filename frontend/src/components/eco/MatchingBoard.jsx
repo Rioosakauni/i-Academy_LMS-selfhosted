@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Check, Loader2, MessageCircle, X } from "lucide-react";
 import { toast } from "sonner";
 import { Chat } from "@/components/eco/Chat";
+import { InternshipPanel } from "@/components/eco/InternshipPanel";
 import { Section } from "@/components/eco/EcoUI";
 import { api, fmtDate, formatErr } from "@/lib/api";
 
@@ -70,7 +71,10 @@ export const MatchingBoard = ({ side, piiTerms }) => {
                 </button>
               ))}
             </div>
-            {current ? <Chat key={current.id} base={base} side={side} match={current} otherLabel={partnerOf(side, current)} piiTerms={piiTerms} onReport={report(current)} onChanged={load} />
+            {current ? <div>
+              <Chat key={current.id} base={base} side={side} match={current} otherLabel={partnerOf(side, current)} piiTerms={piiTerms} onReport={report(current)} onChanged={load} />
+              <InternshipPanel key={`i-${current.id}`} base={base} matchId={current.id} matchActive={current.status === "active"} />
+            </div>
               : <p className="rounded-2xl border border-dashed border-slate-200 p-6 text-center text-sm text-slate-400">左の一覧から会話を選んでください</p>}
           </div>
         )}

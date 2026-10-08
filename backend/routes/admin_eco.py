@@ -5,6 +5,7 @@ from pydantic import BaseModel, Field
 
 from core import db, now, new_id, NO_ID, get_current_user, require_roles
 from eco import delete_startup_cascade, list_messages
+from routes.internships import internship_view
 
 router = APIRouter(tags=["admin-eco"])
 admin_only = require_roles("admin")
@@ -124,6 +125,20 @@ async def stop_match(mid: str, _: dict = Depends(admin_only)):
     if not (await db.matches.update_one({"id": mid}, {"$set": {"status": "stopped", "ended_by": "admin", "ended_at": now(), "updated_at": now()}})).matched_count:
         raise HTTPException(404, "マッチが見つかりません")
     return {"ok": True}
+
+
+@router.get("/mentor/members/{uid}/eco")
+async def member_eco_status(uid: str, _: dict = Depends(staff)):
+    """Matching / internship status of a member for mentors & admins (message bodies excluded)."""
+    matches = await db.matches.find({"member_user_id": uid}, NO_ID).sort("created_at", -1).to_list(500)
+    orgs = {s["id"]: s["org_name"] for s in await db.startups.find({"id": {"$in": [m["startup_id"] for m in matches]}}, NO_ID).to_list(500)}
+    out = []
+    for m in matches:
+        ins = await db.internships.find({"match_id": m["id"]}, NO_ID).sort("created_at", -1).to_list(50)
+        out.append({"id": m["id"], "org_name": orgs.get(m["startup_id"], "（削除済み）"), "status": m["status"], "created_at": m["created_at"],
+                    "internships": [await internship_view(i, None) for i in ins]})
+    pending = await db.match_requests.count_documents({"member_user_id": uid, "status": "pending"})
+    return {"matches": out, "pending_requests": pending}
 
 
 @router.get("/mentor/member-ratings")
