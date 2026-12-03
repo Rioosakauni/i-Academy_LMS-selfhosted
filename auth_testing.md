@@ -4,7 +4,7 @@
 - Users: `users` collection, custom `id` field (e.g. user_xxx); `_id` never returned.
 - Roles: `student` is self-selected (POST /api/auth/start-student). `teacher`/`admin` ONLY from `staff_allowlist` (re-synced on every request).
 - Password login for test accounts: see /app/memory/test_credentials.md
-- Google login (Emergent): redirect to https://auth.emergentagent.com/?redirect=<origin>/dashboard, frontend posts session_id to /api/auth/google/session.
+- Google login: frontend navigates to <BACKEND>/api/auth/google/start → Google → /api/auth/google/callback (state cookie verified, session cookie issued) → redirect to <FRONTEND_URL>/dashboard#login=google (errors: /#login_error=google|domain).
 
 ## Create a Google-style test session manually
 mongosh --eval "

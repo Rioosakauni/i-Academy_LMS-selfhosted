@@ -24,9 +24,8 @@ export const routeAfterLogin = async (data, intent, setMe) => {
 const GoogleButton = ({ intent }) => {
   const go = () => {
     sessionStorage.setItem("login_intent", intent);
-    // REMINDER: DO NOT HARDCODE THE URL, OR ADD ANY FALLBACKS OR REDIRECT URLS, THIS BREAKS THE AUTH
-    const redirectUrl = window.location.origin + "/dashboard";
-    window.location.href = `https://auth.emergentagent.com/?redirect=${encodeURIComponent(redirectUrl)}`;
+    // Googleの認可画面へはバックエンド経由で移動する（state検証とセッション発行はサーバー側で行う）
+    window.location.href = `${process.env.REACT_APP_BACKEND_URL}/api/auth/google/start`;
   };
   return (
     <button onClick={go} data-testid="login-google-button"

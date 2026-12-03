@@ -1,6 +1,5 @@
 import json
 import logging
-import os
 from datetime import timedelta
 from typing import Literal
 
@@ -9,7 +8,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field, field_validator
 
 from core import db, now, new_id, require_roles
-from ai import system_prompt_for, build_user_message, stream_feedback
+from ai import system_prompt_for, build_user_message, stream_feedback, model_label
 
 router = APIRouter(prefix="/member", tags=["learning"])
 member_only = require_roles("member")
@@ -134,7 +133,7 @@ async def ai_feedback(cid: str, body: EntryIn, user: dict = Depends(member_only)
             ts = now()
             doc = {"id": new_id("aifb"), "user_id": user["id"], "course_id": cid, "question_id": question["id"],
                    "entry_id": entry["id"], "input": body.text, "response": "".join(chunks),
-                   "model": f"{os.environ['LLM_PROVIDER']}/{os.environ['LLM_MODEL']}", "created_at": ts, "updated_at": ts}
+                   "model": model_label(), "created_at": ts, "updated_at": ts}
             await db.ai_feedbacks.insert_one(dict(doc))
             yield f"data: {json.dumps({'done': True, 'feedback': doc}, ensure_ascii=False, default=str)}\n\n"
         except Exception:

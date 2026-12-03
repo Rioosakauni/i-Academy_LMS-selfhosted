@@ -24,16 +24,25 @@ yarn start
 起動時にインデックス作成とマスタのシード投入（未投入のものだけ）を自動実行します。DB上で編集したマスタは上書きされません。
 
 ## 環境変数
+見本は `backend/.env.example` と `frontend/.env.example` にあります。コピーして `.env` を作ってください（`.env` はコミットしない）。
+
 ### backend/.env
 | 変数 | 説明 |
 |---|---|
-| MONGO_URL | MongoDB 接続文字列 |
+| MONGO_URL | MongoDB 接続文字列（MongoDB Atlas 推奨） |
 | DB_NAME | DB名（開発と本番で別のDBを使うこと） |
+| FRONTEND_URL | 画面のURL。Googleログイン後の戻り先 |
 | CORS_ORIGINS | 許可するオリジン（カンマ区切り） |
-| ADMIN_EMAILS | 初期管理者（教員+管理者）として許可リストに投入するメール（カンマ区切り） |
+| ADMIN_EMAILS | 初期管理者として許可リストに投入するメール（カンマ区切り） |
 | TEST_ACCOUNT_PASSWORD | テストアカウント作成スクリプト用パスワード（開発環境のみ） |
-| EMERGENT_LLM_KEY | AIフィードバック用（サーバー側のみ） |
-| LLM_PROVIDER / LLM_MODEL | AIのプロバイダ・モデル（既定 anthropic / claude-sonnet-5-5） |
+| GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET | Google Cloud Console で作る OAuth クライアント（ウェブアプリケーション） |
+| GOOGLE_REDIRECT_URI | `<バックエンドのURL>/api/auth/google/callback`。Google Cloud Console の「承認済みのリダイレクト URI」にも登録する |
+| GOOGLE_ALLOWED_DOMAINS | Googleログインを許可するドメイン（例 `osaka-u.ac.jp`）。空なら制限なし。許可リストのメンター・管理者は常に通る |
+| ANTHROPIC_API_KEY | AIフィードバック用（サーバー側のみ） |
+| LLM_MODEL / LLM_MAX_TOKENS | AIのモデル（既定 claude-sonnet-5-5）と最大出力トークン |
+| S3_BUCKET / AWS_REGION | 補足資料ファイルの保存先（既定リージョン ap-northeast-1） |
+| AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY | ローカル開発用。本番はIAMロールを使う |
+| S3_ENDPOINT_URL | MinIO等のS3互換ストレージを使う場合のみ |
 
 ### frontend/.env
 | 変数 | 説明 |
@@ -41,7 +50,7 @@ yarn start
 | REACT_APP_BACKEND_URL | バックエンドのURL（APIは `/api` 配下） |
 
 ## 認証・権限
-- Googleログイン（Emergent管理OAuth）と、登録済みアカウントのメール/パスワードログイン（bcryptハッシュ、5回失敗で15分ロック）。一般向けの新規パスワード登録はありません。
+- Googleログイン（Google OAuth を直接利用。`/api/auth/google/start` → Google → `/api/auth/google/callback` でセッション発行）と、登録済みアカウントのメール/パスワードログイン（bcryptハッシュ、5回失敗で15分ロック）。一般向けの新規パスワード登録はありません。
 - セッションは httpOnly / Secure Cookie（7日間）。
 - ロール：`student`（ログイン後に本人が「学生として始める」で付与）、`teacher` / `admin`（`staff_allowlist` に登録されたメールのみ。リクエストごとにサーバー側で再判定）。
 - APIはすべて `require_roles` 依存関数でロールを確認します。
@@ -64,7 +73,7 @@ yarn start
 | rubric_levels | 発達段階（認識／省察／問い直し／構想／実践／変容） |
 | ai_prompts | AIフィードバックのシステムプロンプト（id=default）。講座ごとの追加指示は courses.ai_prompt |
 | events_links | イベント・関連講義（kind: event/lecture, title, url） |
-| course_materials | 補足資料（course_id, kind: link/file, title, url, storage_path, is_deleted）。ファイルは Emergent Object Storage に保存し /api/materials/{id}/file で認証付き配信 |
+| course_materials | 補足資料（course_id, kind: link/file, title, url, storage_path, is_deleted）。ファイルは AWS S3 に保存し /api/materials/{id}/file で認証付き配信 |
 | ai_prompt_history | AI共通プロンプトの変更前の版 |
 | learner_entries | 「あなたの考え」の記入履歴 |
 | ai_feedbacks | AIフィードバックの入力・応答・モデル |
@@ -90,3 +99,14 @@ python -m scripts.purge_test_data --yes       # is_test ユーザーと関連デ
 python -m scripts.purge_test_data --name 最終確認 --name ddd --yes   # 名前一致のダミーも削除
 ```
 本番DBではテストアカウントスクリプトを実行しないでください。
+
+## Emergent からの移行（1回だけ）
+1. Google Cloud Console で OAuth クライアントを作り、`GOOGLE_*` を設定する
+2. S3 バケットを作り（パブリックアクセスはブロックのまま）、`S3_BUCKET` と認証情報を設定する
+3. Emergent 上のDBを MongoDB Atlas に移す（`mongodump` / `mongorestore`。管理画面のCSVバックアップは控え）
+4. 既存の補足資料ファイルを S3 にコピーする（Emergent のキーが有効なうちに）
+   ```bash
+   cd backend
+   EMERGENT_LLM_KEY=... python -m scripts.migrate_files_from_emergent        # 件数の確認
+   EMERGENT_LLM_KEY=... python -m scripts.migrate_files_from_emergent --yes  # コピー
+   ```

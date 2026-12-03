@@ -1,14 +1,24 @@
+import logging
+import os
+import secrets
 from datetime import timedelta
+from urllib.parse import urlencode
 
 import httpx
 from fastapi import APIRouter, Request, Response, HTTPException, Depends
+from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 
 from core import (db, now, new_id, NO_ID, verify_password, create_session, staff_roles, merged_roles,
                   get_current_user, _token_from)
 
 router = APIRouter(prefix="/auth", tags=["auth"])
-EMERGENT_SESSION_URL = "https://demobackend.emergentagent.com/auth/v1/env/oauth/session-data"
+GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
+GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"
+GOOGLE_USERINFO_URL = "https://openidconnect.googleapis.com/v1/userinfo"
+STATE_COOKIE = "oauth_state"
+STATE_COOKIE_PATH = "/api/auth/google"
+log = logging.getLogger(__name__)
 MAX_ATTEMPTS = 5
 LOCK_MINUTES = 15
 
@@ -16,10 +26,6 @@ LOCK_MINUTES = 15
 class LoginIn(BaseModel):
     email: str = Field(min_length=3, max_length=200)
     password: str = Field(min_length=1, max_length=200)
-
-
-class GoogleSessionIn(BaseModel):
-    session_id: str = Field(min_length=1, max_length=500)
 
 
 async def build_me(user: dict) -> dict:
@@ -59,30 +65,94 @@ async def login(body: LoginIn, request: Request, response: Response):
     return await build_me(request_user)
 
 
-@router.post("/google/session")
-async def google_session(body: GoogleSessionIn, response: Response):
-    async with httpx.AsyncClient(timeout=15) as client:
-        r = await client.get(EMERGENT_SESSION_URL, headers={"X-Session-ID": body.session_id})
-    if r.status_code != 200:
-        raise HTTPException(401, "Googleログインに失敗しました")
-    data = r.json()
+def _allowed_domains() -> list:
+    return [d.strip().lower().lstrip("@") for d in os.environ.get("GOOGLE_ALLOWED_DOMAINS", "").split(",") if d.strip()]
+
+
+async def _email_allowed(email: str) -> bool:
+    domains = _allowed_domains()
+    if not domains or email.rsplit("@", 1)[-1] in domains:
+        return True
+    # 許可ドメイン外でも、管理者が許可リストに登録したメンター・管理者はログインできる
+    return bool(await staff_roles(email))
+
+
+async def upsert_google_user(data: dict) -> dict:
     email = data["email"].strip().lower()
-    roles_staff = await staff_roles(email)
+    name, picture = data.get("name", ""), data.get("picture", "")
     existing = await db.users.find_one({"email": email}, {"_id": 0, "password_hash": 0})
     if existing:
         roles = await merged_roles(existing)
         await db.users.update_one({"id": existing["id"]}, {"$set": {
-            "name": data.get("name", ""), "picture": data.get("picture", ""), "roles": roles, "updated_at": now()}})
-        user = {**existing, "name": data.get("name", ""), "picture": data.get("picture", ""), "roles": roles}
-    else:
-        ts = now()
-        user = {"id": new_id("user"), "email": email, "name": data.get("name", ""),
-                "picture": data.get("picture", ""), "roles": roles_staff, "auth_provider": "google",
-                "is_test": False, "created_at": ts, "updated_at": ts}
-        await db.users.insert_one(dict(user))
-        user.pop("_id", None)
-    await create_session(user["id"], response, data["session_token"])
-    return await build_me(user)
+            "name": name, "picture": picture, "roles": roles, "updated_at": now()}})
+        return {**existing, "name": name, "picture": picture, "roles": roles}
+    ts = now()
+    user = {"id": new_id("user"), "email": email, "name": name, "picture": picture,
+            "roles": await staff_roles(email), "auth_provider": "google",
+            "is_test": False, "created_at": ts, "updated_at": ts}
+    await db.users.insert_one(dict(user))
+    user.pop("_id", None)
+    return user
+
+
+def _frontend_url() -> str:
+    return os.environ["FRONTEND_URL"].rstrip("/")
+
+
+@router.get("/google/start")
+async def google_start():
+    state = secrets.token_urlsafe(32)
+    params = {
+        "client_id": os.environ["GOOGLE_CLIENT_ID"],
+        "redirect_uri": os.environ["GOOGLE_REDIRECT_URI"],
+        "response_type": "code",
+        "scope": "openid email profile",
+        "state": state,
+        "prompt": "select_account",
+    }
+    domains = _allowed_domains()
+    if len(domains) == 1:
+        params["hd"] = domains[0]  # Googleのアカウント選択画面を大学ドメインに寄せる（判定はcallback側で行う）
+    resp = RedirectResponse(f"{GOOGLE_AUTH_URL}?{urlencode(params)}", status_code=302)
+    resp.set_cookie(STATE_COOKIE, state, httponly=True, secure=True, samesite="lax", max_age=600, path=STATE_COOKIE_PATH)
+    return resp
+
+
+@router.get("/google/callback")
+async def google_callback(request: Request, code: str | None = None, state: str | None = None, error: str | None = None):
+    def fail(reason: str) -> RedirectResponse:
+        r = RedirectResponse(f"{_frontend_url()}/#login_error={reason}", status_code=302)
+        r.delete_cookie(STATE_COOKIE, path=STATE_COOKIE_PATH)
+        return r
+
+    expected = request.cookies.get(STATE_COOKIE)
+    if error or not code or not state or not expected or not secrets.compare_digest(state, expected):
+        return fail("google")
+    try:
+        async with httpx.AsyncClient(timeout=15) as client:
+            tok = await client.post(GOOGLE_TOKEN_URL, data={
+                "code": code,
+                "client_id": os.environ["GOOGLE_CLIENT_ID"],
+                "client_secret": os.environ["GOOGLE_CLIENT_SECRET"],
+                "redirect_uri": os.environ["GOOGLE_REDIRECT_URI"],
+                "grant_type": "authorization_code",
+            })
+            tok.raise_for_status()
+            info = await client.get(GOOGLE_USERINFO_URL, headers={"Authorization": f"Bearer {tok.json()['access_token']}"})
+            info.raise_for_status()
+            data = info.json()
+    except Exception:
+        log.exception("Google OAuth token exchange failed")
+        return fail("google")
+    if not data.get("email") or not data.get("email_verified"):
+        return fail("google")
+    if not await _email_allowed(data["email"].strip().lower()):
+        return fail("domain")
+    user = await upsert_google_user(data)
+    resp = RedirectResponse(f"{_frontend_url()}/dashboard#login=google", status_code=302)
+    resp.delete_cookie(STATE_COOKIE, path=STATE_COOKIE_PATH)
+    await create_session(user["id"], resp)
+    return resp
 
 
 @router.get("/me")

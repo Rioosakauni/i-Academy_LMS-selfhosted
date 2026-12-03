@@ -19,8 +19,8 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   useEffect(() => {
-    // OAuth callback establishes the session first; skip /me in that case
-    if (window.location.hash?.includes("session_id=")) return;
+    // Googleログインからの戻りは AuthCallback が /me を呼んで処理する
+    if (/(^|[#&])(login|login_error)=/.test(window.location.hash || "")) return;
     refresh();
   }, [refresh]);
 

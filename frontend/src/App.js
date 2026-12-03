@@ -43,7 +43,7 @@ const Dashboard = () => {
 
 function AppRouter() {
   const location = useLocation();
-  if (location.hash?.includes("session_id=")) return <AuthCallback />;
+  if (/(^|[#&])(login|login_error)=/.test(location.hash || "")) return <AuthCallback />;
   return (
     <Routes>
       <Route path="/" element={<Landing />} />
