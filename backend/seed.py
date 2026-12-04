@@ -111,9 +111,28 @@ async def _events_to_resources():
             "created_by": e.get("created_by"), "created_at": e["created_at"], "updated_at": now()}}, upsert=True)
 
 
+def keyword_instruction(keywords: list) -> str:
+    """学習キーワードを、講座ごとの AI 追加指示の一文にする。キーワード廃止の準備。"""
+    words = [k.strip() for k in keywords or [] if k and k.strip()]
+    if not words:
+        return ""
+    return "この講座では" + "".join(f"「{w}」" for w in words) + "の観点を重視してフィードバックしてください。"
+
+
+async def _keywords_to_ai_prompt():
+    async for c in db.courses.find({"keywords": {"$exists": True, "$ne": []}}, {"_id": 0, "id": 1, "keywords": 1, "ai_prompt": 1}):
+        line = keyword_instruction(c.get("keywords"))
+        current = (c.get("ai_prompt") or "").rstrip()
+        if not line or line in current:
+            continue
+        new_prompt = f"{current}\n\n{line}" if current else line
+        await db.courses.update_one({"id": c["id"]}, {"$set": {"ai_prompt": new_prompt, "updated_at": now()}})
+
+
 MIGRATIONS = [("2026-10-05-friendly-titles", _friendly_titles), ("2026-10-05-friendly-titles-v2", _friendly_titles),
               ("2026-10-05-rubric-v2", _rubric_v2), ("2026-10-05-workshop-option", _workshop_option),
-              ("2026-10-05-role-rename-member-mentor", _rename_roles), ("2026-10-05-events-to-resources", _events_to_resources)]
+              ("2026-10-05-role-rename-member-mentor", _rename_roles), ("2026-10-05-events-to-resources", _events_to_resources),
+              ("2026-12-04-keywords-to-ai-prompt", _keywords_to_ai_prompt)]
 
 
 async def apply_migrations():
